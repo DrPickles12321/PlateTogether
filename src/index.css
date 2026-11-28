@@ -118,6 +118,41 @@ input, textarea, select, button { font-family: inherit; }
 input::placeholder, textarea::placeholder { color: var(--text-light); opacity: 1; }
 
 h1, h2, h3 { margin: 0; font-weight: 600; color: var(--text-dark); }
+
+/* Buttons. Every control has to read as a button at a glance, so there are four kinds and no
+   bare grey text: primary (the one main action on a screen), secondary (other actions),
+   quiet (cancel, skip, less important), link (a short action inside a sentence or a list). */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; box-sizing: border-box;
+  border-radius: var(--radius); border: 1.5px solid transparent;
+  font-size: 15px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out, transform 0.1s ease-out;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { cursor: not-allowed; }
+.btn-primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.btn-primary:hover:not(:disabled) { background: var(--ink-hover); border-color: var(--ink-hover); }
+.btn-secondary { background: var(--paper); border-color: var(--ink); color: var(--ink); }
+.btn-secondary:hover:not(:disabled) { background: var(--ink-light); }
+.btn-quiet { background: var(--ink-light); border-color: var(--ink-light); color: var(--ink-hover); }
+.btn-quiet:hover:not(:disabled) { background: var(--ink-mid); border-color: var(--ink-mid); }
+.btn-danger { background: var(--paper); border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover:not(:disabled) { background: #F7E7E4; }
+.btn-danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger-solid:hover:not(:disabled) { background: #852A22; border-color: #852A22; }
+.btn-primary:disabled, .btn-secondary:disabled, .btn-quiet:disabled, .btn-danger:disabled, .btn-danger-solid:disabled {
+  background: var(--surface-warm); border-color: var(--rule-strong); color: var(--text-light);
+}
+.btn-link {
+  min-height: 44px; padding: 0 2px; border: none; background: none; color: var(--ink);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px;
+}
+.btn-link:hover:not(:disabled) { color: var(--ink-hover); }
+.btn-block { display: flex; width: 100%; }
+.btn-lg { min-height: 52px; font-size: 17px; }
+.btn-icon { width: 44px; padding: 0; }
 p { margin: 0; }
 
 @keyframes toastIn {

@@ -68,6 +68,13 @@ notebook system.
 - `OutcomeMark` (src/components/Icon.jsx): marks `all`, `some`, `none`, `skip`, `next`, `later`.
 - Outcome words and hints live in `OUTCOME_META` (src/lib/outcomes.js). Stored values are unchanged.
 - Bottom tab bar: flat white, hairline on top, icon over word, forest when active.
+- Buttons (src/index.css): `.btn` plus one kind. `btn-primary` (forest fill) is the one main action on a
+  screen; `btn-secondary` (white, forest border) is any other action; `btn-quiet` (sage fill) is cancel,
+  skip and other low-stakes choices; `btn-link` (underlined) sits inside a sentence; `btn-danger` and
+  `btn-danger-solid` are for removing things. No bare grey text as a button. Sizes: `btn-lg`, `btn-block`,
+  `btn-icon`. Choice chips (a pressed state, `aria-pressed`) stay as they are.
+- Meal sheet (src/components/MealSheet.jsx): one sheet per meal on phones and desktop: what was served
+  (MealFoods, tap to add, nothing dragged), how it went, how hard, and the time.
 
 ## Screens built on this system
 
