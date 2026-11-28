@@ -3,7 +3,7 @@ import Icon from './Icon'
 import BottomSheet from './BottomSheet'
 import Modal from './Modal'
 import NutritionFacts from './NutritionFacts'
-import { SuggestedFoods } from './FoodSidebar'
+import { SuggestedFoods } from './SuggestedFoods'
 import { useFirebaseData } from '../contexts/FirebaseDataContext'
 import { useNutritionVisibility } from '../hooks/useNutritionVisibility'
 import { searchFoods } from '../lib/foodData'
@@ -89,7 +89,7 @@ function NewRow({ name, hint, onTap, last }) {
 }
 
 export default function AddFoodSheet({ open, onClose, mealLabel, mealKey, date, allMealItems = {}, mealItems = [], onAddToMeal, onAddManyToMeal, onRemoveFromMeal }) {
-  const { foodItems, addFoodItem, updateFoodItemCategory, setFoodNutrition, resetFoodNutrition, assignedChallenges, usualMeals, saveUsualMeal, deleteUsualMeal } = useFirebaseData()
+  const { foodItems, addFoodItem, deleteFoodItem, updateFoodItemCategory, setFoodNutrition, resetFoodNutrition, assignedChallenges, usualMeals, saveUsualMeal, deleteUsualMeal } = useFirebaseData()
   const { hideNutritionNumbers } = useNutritionVisibility()
   const [query, setQuery] = useState('')
   const [newType, setNewType] = useState('familiar')
@@ -98,6 +98,7 @@ export default function AddFoodSheet({ open, onClose, mealLabel, mealKey, date, 
   const [usda, setUsda] = useState({ q: '', results: [] })
   const [showIdeas, setShowIdeas] = useState(false)
   const [factsFood, setFactsFood] = useState(null)
+  const [confirmRemove, setConfirmRemove] = useState(false)
   const inputRef = useRef(null)
 
   const factsLive = factsFood ? foodItems.find(f => f.id === factsFood.id) || factsFood : null
@@ -322,7 +323,7 @@ export default function AddFoodSheet({ open, onClose, mealLabel, mealKey, date, 
         </div>
       </BottomSheet>
 
-      <Modal isOpen={!!factsLive} onClose={() => setFactsFood(null)} title={factsLive ? factsLive.name : ''} zIndex={70}>
+      <Modal isOpen={!!factsLive} onClose={() => { setFactsFood(null); setConfirmRemove(false) }} title={factsLive ? factsLive.name : ''} zIndex={70}>
         {factsLive && (
           <h3 style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>Type</h3>
         )}
@@ -338,6 +339,27 @@ export default function AddFoodSheet({ open, onClose, mealLabel, mealKey, date, 
             onSave={nutrition => setFoodNutrition(factsLive.id, nutrition)}
             onReset={() => resetFoodNutrition(factsLive.id)}
           />
+        )}
+        {factsLive && (
+          <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--rule)' }}>
+            {confirmRemove ? (
+              <>
+                <p style={{ fontSize: 15, color: 'var(--text-dark)', lineHeight: 1.45, marginBottom: 10 }}>
+                  Remove {factsLive.name} from your foods? Meals you already logged keep it.
+                </p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" className="btn btn-danger-solid" onClick={() => {
+                    deleteFoodItem(factsLive.id)
+                    setFactsFood(null)
+                    setConfirmRemove(false)
+                  }}>Remove</button>
+                  <button type="button" className="btn btn-quiet" onClick={() => setConfirmRemove(false)}>Keep it</button>
+                </div>
+              </>
+            ) : (
+              <button type="button" className="btn btn-danger" onClick={() => setConfirmRemove(true)}>Remove from your foods</button>
+            )}
+          </div>
         )}
       </Modal>
     </>

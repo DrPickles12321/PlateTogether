@@ -7,6 +7,7 @@ import { NEXT_MEALS } from '../lib/nextMeal'
 import { OUTCOME_META, OUTCOME_ORDER } from '../lib/outcomes'
 import { DIFFICULTY_LEVELS, STATUS_TO_OUTCOME } from '../lib/quickLog'
 import Icon, { OutcomeMark } from '../components/Icon'
+import MealFoods from '../components/MealFoods'
 
 // Logging one meal from Next meal: pick how it went (one ink for every answer, a checkmark for
 // the chosen one), optionally how hard it was, then save. "Didn't eat" goes straight on to the
@@ -98,12 +99,17 @@ export default function LogMealView() {
         </section>
       )}
 
-      <div style={{ padding: '20px 20px 8px' }}>
-        <button type="button" onClick={save} disabled={!status} style={{
-          width: '100%', minHeight: 52, border: 'none', borderRadius: 'var(--radius)', fontSize: 17, fontWeight: 600,
-          background: status ? 'var(--ink)' : 'var(--border-mid)', color: status ? 'var(--on-ink)' : 'var(--text-mid)',
-          cursor: status ? 'pointer' : 'not-allowed',
-        }}>{status === 'refused' ? 'Save and see your plan' : 'Save'}</button>
+      {status !== 'skipped' && (
+        <div style={{ padding: '22px 20px 0' }}>
+          <MealFoods date={today} mealKey={meal} mealLabel={info.label} heading="What was served (optional)" />
+        </div>
+      )}
+
+      <div style={{ padding: '22px 20px 8px' }}>
+        <button type="button" className="btn btn-primary btn-block btn-lg" onClick={save} disabled={!status}>
+          {status === 'refused' ? 'Save and see your plan' : 'Save'}
+        </button>
+        {!status && <p style={{ fontSize: 14, color: 'var(--text-mid)', marginTop: 8, textAlign: 'center' }}>Choose how {name} went to save.</p>}
       </div>
     </div>
   )
