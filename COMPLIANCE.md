@@ -22,7 +22,8 @@ patients or clinicians*. It is fine as-is for a demo/hackathon with fake data.
       through it. For PHI you need a BAA with **Cloudflare** *and* **Anthropic**
       (Anthropic offers a BAA / zero-retention terms on request), or strip all PHI
       before it leaves Firebase. Today the chat sends deterministic weekly stats +
-      food names — treat that as PHI. Account deletion on Firestore also runs there for now,
+      food names, and the clinician digest sends the week's meals and notes — treat that as PHI.
+      (The parent's weekly AI note was removed on 2026-11-28, so it no longer sends data.) Account deletion on Firestore also runs there for now,
       with a Google service-account key that has admin rights over the data: move it to a
       Cloud Function before real families (`docs/plans/2026-11-28-firestore-switch.md`). Tag-in
       pushes also go from the Worker through Firebase Cloud Messaging, which is outside Google's

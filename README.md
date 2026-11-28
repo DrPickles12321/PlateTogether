@@ -10,9 +10,9 @@ Every meal is logged as one of four outcomes, drawn in the same colour so none l
 
 **Parent side** (`/parent`, mobile-first)
 - **Next meal**: log the coming meal in a few taps, with the family's own foods, "usual meals" and same-as-yesterday. If a meal is refused, the clinician's plan for refused meals is shown right away.
-- **Today**: the day's meals, distress before and after (optional), and the supplement checklist.
+- **Today**: the day's meals and the supplement checklist. Tapping **Log** opens one sheet for that meal: what was served (tap to add: same as yesterday, recent foods, or search your foods and USDA), how it went, how hard it was before and after (optional), and the time. Nothing is dragged.
 - **Week**: the week at a glance, with a plain-words summary.
-- **Notes**: write to the care team and read the clinician's notes.
+- **Notes**: one conversation with the care team. Write as often as you like, see "Seen by care team", edit or delete your own notes. The page says the team reads notes before sessions, not right away.
 - **Account**: the child's first name or initials, birth year and treatment start (the care team sees this name), the family code, the care team (revoke or restore a clinician), delete account.
 - **Need help**: always available; a request for support goes to the care team, with an emergency call button next to it.
 
@@ -22,7 +22,7 @@ Every meal is logged as one of four outcomes, drawn in the same colour so none l
 - **Overview**: "Worth talking about" (hard meals, unread notes, challenge foods tried, distress change, each with the entries behind it) and the week-at-a-glance grid.
 - **Insights**: week in review, eating rhythm, weekly trend, and an AI clinical digest.
 - **Care plan**: lines to read at the table, the steps to follow when a meal is refused, challenge foods, supplements, and whether the parent sees nutrition numbers.
-- **Notes**: read the parent's notes (mark read or hide, never edit), write session notes.
+- **Notes**: the same conversation from the team's side. Opening it marks the family's notes read; a clinician never edits a family's note.
 
 Food search uses USDA FoodData Central through the Worker, with free caching. Foods can be typed as familiar, working on or challenge, or left without a type.
 
