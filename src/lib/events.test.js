@@ -125,16 +125,30 @@ describe('buildFamilyState', () => {
     const write = body => ev({ type: 'note.caregiver', value: { noteId: 'n1', body } })
     const read = () => ev({ type: 'note.read', ref: 'n1' }, CLIN)
     let s = buildFamilyState([write('Hard dinner.'), read()])
-    expect(s.notes[D]).toMatchObject({ id: 'n1', body: 'Hard dinner.', readBy: [CLIN] })
-    expect(s.notes[D].read_at).not.toBeNull()
+    expect(s.notes.n1).toMatchObject({ id: 'n1', body: 'Hard dinner.', readBy: [CLIN] })
+    expect(s.notes.n1.read_at).not.toBeNull()
 
     const events = [write('Hard dinner.'), read(), write('Hard dinner, better after.')]
     s = buildFamilyState(events)
-    expect(s.notes[D]).toMatchObject({ body: 'Hard dinner, better after.', readBy: [], read_at: null })
-    expect(s.notes[D].created_at).toBe(events[0].at)
+    expect(s.notes.n1).toMatchObject({ body: 'Hard dinner, better after.', readBy: [], read_at: null })
+    expect(s.notes.n1.created_at).toBe(events[0].at)
 
     s = buildFamilyState([write('Hard dinner.'), ev({ type: 'note.caregiver', value: { noteId: 'n1', body: null } })])
-    expect(s.notes[D]).toBeUndefined()
+    expect(s.notes.n1).toBeUndefined()
+  })
+
+  it('keeps several notes on one day as separate messages, oldest first', () => {
+    const events = [
+      ev({ type: 'note.caregiver', value: { noteId: 'n1', body: 'Breakfast was calm.' } }),
+      ev({ type: 'note.caregiver', value: { noteId: 'n2', body: 'Dinner was hard.' } }),
+      ev({ type: 'note.read', ref: 'n1' }, CLIN),
+    ]
+    const v = legacyViews(buildFamilyState(events))
+    expect(v.parentNotes.map(n => [n.id, n.body, n.readBy])).toEqual([
+      ['n1', 'Breakfast was calm.', [CLIN]],
+      ['n2', 'Dinner was hard.', []],
+    ])
+    expect(v.parentNotesByDate[D].id).toBe('n2')
   })
 
   it('joins a hard meal\'s start, end and debrief by ref, without touching the meal itself', () => {

@@ -113,7 +113,8 @@ const atOrNull = e => (e.at == null ? null : toMillis(e.at))
 // The latest state of the record, plus how each meal got there.
 //   meals[date][meal] = { status, items, distress, time, loggedBy, firstLoggedAt, lastChangedAt, outcomeChanges }
 //   supplements[date] = [names given]
-//   notes[date] = { id, date, body, by, created_at, updated_at, readBy: [uid], read_at }
+//   notes[noteId] = { id, date, body, by, created_at, updated_at, readBy: [uid], read_at }: each note is one message,
+//     so a family can write several on one day. Editing a note keeps its id; a null body deletes it.
 //   phaseChanges = [{ from, to, checked, by, at, date }], oldest first (roadmap E1)
 //   hardMeals = [{ ref, date, meal, by, startedAt, endedAt, debrief, tagIns: [{ by, at }] }], oldest first: each use of hard meal
 //     mode and each debrief, joined by `ref`. A debrief with no calm screen before it (after a refusal) is its own entry.
@@ -170,12 +171,11 @@ export function buildFamilyState(events) {
       }
       case 'note.caregiver': {
         const { noteId, body } = e.value
-        if (body === null) { delete notes[e.date]; break }
-        const prev = notes[e.date]
-        const sameNote = prev && prev.id === noteId
-        notes[e.date] = {
-          id: noteId, date: e.date, body, by: e.by,
-          created_at: sameNote ? prev.created_at : at,
+        if (body === null) { delete notes[noteId]; break }
+        const prev = notes[noteId]
+        notes[noteId] = {
+          id: noteId, date: prev ? prev.date : e.date, body, by: e.by,
+          created_at: prev ? prev.created_at : at,
           updated_at: at,
           // An edited note counts as unread again, as it does today.
           readBy: [], read_at: null,
@@ -183,7 +183,7 @@ export function buildFamilyState(events) {
         break
       }
       case 'note.read': {
-        const note = Object.values(notes).find(n => n.id === e.ref)
+        const note = notes[e.ref]
         if (note && !note.readBy.includes(e.by)) {
           note.readBy.push(e.by)
           if (note.read_at === null) note.read_at = at
@@ -229,15 +229,20 @@ export function legacyViews({ meals, supplements, notes }) {
       if (m.status && m.loggedBy) { mealLoggedBy[date] ??= {}; mealLoggedBy[date][meal] = m.loggedBy }
     }
   }
+  const iso = ms => (ms == null ? null : new Date(ms).toISOString())
+  // Every note, oldest first, for the Notes conversation; and the latest note of each day for the views
+  // that show one note per day (the week grid, the family list).
+  const parentNotes = Object.values(notes)
+    .map(n => ({
+      id: n.id, date: n.date, body: n.body, by: n.by ?? null,
+      created_at: iso(n.created_at), updated_at: iso(n.updated_at), read_at: iso(n.read_at), readBy: [...n.readBy],
+    }))
+    .sort((a, b) => (a.created_at || '').localeCompare(b.created_at || '') || a.id.localeCompare(b.id))
   const parentNotesByDate = {}
-  for (const [date, n] of Object.entries(notes)) {
-    parentNotesByDate[date] = {
-      id: n.id, date, body: n.body,
-      created_at: n.created_at == null ? null : new Date(n.created_at).toISOString(),
-      read_at: n.read_at == null ? null : new Date(n.read_at).toISOString(),
-    }
+  for (const n of parentNotes) {
+    parentNotesByDate[n.date] = { id: n.id, date: n.date, body: n.body, created_at: n.created_at, read_at: n.read_at }
   }
-  return { fbMealData, mealStatuses, allMealItems, mealDistress, mealTimesByDate, mealLoggedBy, supplementLog: { ...supplements }, parentNotesByDate }
+  return { fbMealData, mealStatuses, allMealItems, mealDistress, mealTimesByDate, mealLoggedBy, supplementLog: { ...supplements }, parentNotes, parentNotesByDate }
 }
 
 // ── Migration (roadmap B4) ─────────────────────────────────────────────────────

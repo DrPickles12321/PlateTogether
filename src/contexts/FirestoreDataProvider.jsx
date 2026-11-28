@@ -126,7 +126,7 @@ export default function FirestoreDataProvider({ children }) {
       const raw = weekRaw[p.uid] || {}
       out[p.uid] = {
         mealLogs: legacyViews(buildFamilyState(raw.weekEvents || [])).fbMealData,
-        parentNotes: legacyViews(buildFamilyState(raw.noteEvents || [])).parentNotesByDate,
+        parentNotes: legacyViews(buildFamilyState(raw.noteEvents || [])).parentNotes,
         profile: childProfileFromFamily(raw.family),
         email: caregiverEmail(raw.members || []),
         lastSessionAt: latestSessionDate(raw.sessions || [], uid),
@@ -317,19 +317,19 @@ export default function FirestoreDataProvider({ children }) {
     return addEvent(ownFid, { type: 'debrief', date, meal, value, ...(ref ? { ref } : {}) })
   }
 
-  // The parent's notes to the care team (one per day, as today)
+  // A caregiver's note to the care team: each one is a message in the Notes conversation. Editing keeps the id.
   function saveParentNote({ date, body, existingNoteId }) {
-    const noteId = existingNoteId || ownViews.parentNotesByDate[date]?.id || crypto.randomUUID()
-    addEvent(ownFid, { type: 'note.caregiver', date, value: { noteId, body } })
+    const existing = existingNoteId ? ownViews.parentNotes.find(n => n.id === existingNoteId) : null
+    const noteId = existing?.id || crypto.randomUUID()
+    return addEvent(ownFid, { type: 'note.caregiver', date: existing?.date || date, value: { noteId, body } })
   }
   function deleteParentNote(noteId) {
-    const date = Object.keys(ownViews.parentNotesByDate).find(d => ownViews.parentNotesByDate[d]?.id === noteId)
-    if (date) addEvent(ownFid, { type: 'note.caregiver', date, value: { noteId, body: null } })
+    const note = ownViews.parentNotes.find(n => n.id === noteId)
+    if (note) addEvent(ownFid, { type: 'note.caregiver', date: note.date, value: { noteId, body: null } })
   }
   function markPatientParentNoteReadById(noteId) {
-    const notes = viewViews.parentNotesByDate
-    const date = Object.keys(notes).find(d => notes[d]?.id === noteId)
-    if (date) addEvent(viewFid, { type: 'note.read', date, ref: noteId })
+    const note = viewViews.parentNotes.find(n => n.id === noteId)
+    if (note && !note.readBy.includes(uid)) addEvent(viewFid, { type: 'note.read', date: note.date, ref: noteId })
   }
   // Parents don't mark their own notes read; kept so the value list matches the other data layer.
   function markParentNoteReadById() {}
@@ -567,8 +567,6 @@ export default function FirestoreDataProvider({ children }) {
     return res
   }
 
-  const activeParentNotesByDate = activeViews.parentNotesByDate
-
   return (
     <FirebaseDataContext.Provider value={{
       allMealItems: activeViews.allMealItems,
@@ -576,7 +574,9 @@ export default function FirestoreDataProvider({ children }) {
       nutritionalTargets: viewingPatientUid ? (plan.targets?.body || null) : (plan.targets?.body || DEFAULT_TARGETS),
       saveNutritionalTargets,
       parentNotesByDate: ownViews.parentNotesByDate,
-      parentNotesArray: Object.values(activeParentNotesByDate),
+      parentNotesArray: activeViews.parentNotes,
+      // Who is who in the Notes conversation: { id, role, email } for the open family's members.
+      noteMembers: active.members.map(m => ({ id: m.id, role: m.role, email: m.email || null })),
       saveParentNote,
       deleteParentNote,
       markParentNoteReadById,
