@@ -29,7 +29,6 @@ src/components/    UI pieces (nutrition/ subfolder for nutrition panels)
 src/contexts/      AuthContext, FirestoreDataProvider (live data layer), FirebaseDataContext (switch + old
                    Realtime Database layer), NutritionalTargetsContext
 src/lib/           pure logic: trends, weekStats, weekFacts, mealTiming, insights, chatService, nutrition*
-src/data/          nutritionDb.json, commonFoods.js (static food data; considered outdated)
 worker/            Cloudflare Worker (AI proxy + USDA food lookup), deployed separately with Wrangler
 agent/             iMessage agent
 supabase/          SQL from an earlier Supabase design; the live app uses Firebase
@@ -37,8 +36,8 @@ docs/superpowers/  past specs and plans, useful for history
 MOBILE.md CAPACITOR.md COMPLIANCE.md   mobile plan, native packaging plan, HIPAA/GDPR gap list
 ```
 
-`DESIGN.md` currently holds an Airbnb design-system analysis, not this app's own design system.
-Treat it as reference only. A redesign is planned (see "Direction").
+`DESIGN.md` is this app's design system (forest and sage, chosen 2026-11-26): colours, type, the shared button
+kinds in `src/index.css`, and the screens built on it. Follow it for UI work.
 
 ## Commands
 

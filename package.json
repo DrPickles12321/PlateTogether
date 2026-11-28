@@ -13,7 +13,6 @@
     "test:firestore": "firebase emulators:exec --only firestore,auth,database --project demo-plate 'vitest run -c vitest.firestore.config.js'"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.90.0",
     "@tailwindcss/vite": "^4.2.2",
     "firebase": "^12.12.0",
     "framer-motion": "^12.42.0",
@@ -21,7 +20,6 @@
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-router-dom": "^7.14.1",
-    "spectrum-ts": "^0.4.0",
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {
