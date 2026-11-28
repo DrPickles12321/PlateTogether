@@ -290,10 +290,28 @@ From phase 2 on, on the clinician overview and in the session summary. Never sho
 - **Q25.** Are the thresholds right: 3 or more hard meals, 2 or more not eaten, at least twice the rate of the
   four weeks before? Should distress or skipped meals count too?
 
+## 17. Notes between the family and the care team
+
+Notes now look like a conversation. A chat look can suggest someone is reading live, so the page says otherwise.
+
+| # | Where | Wording | Keep / Change / Cut |
+|---|---|---|---|
+| 17.1 | Parent Notes, under the heading | "Between your family and your care team. They read notes before sessions, not right away. If something is urgent, use Need help on Today." | |
+| 17.2 | Parent Notes, under the message box | "Seen by your care team and the other caregivers in your family." | |
+| 17.3 | Parent Notes, on a note a clinician opened | "Seen by care team" | |
+| 17.4 | Parent Notes, empty | "No notes yet. Write how a meal went, a question for your next session, or anything you want the team to know." | |
+| 17.5 | Clinician Notes, intro | "Everything here is shared with the family's caregivers. Families are told the team reads notes before sessions, not right away." | |
+
+- **Q26.** Is "before sessions, not right away" true for your practice? If clinicians check notes daily, say so;
+  if never between sessions, say that.
+- **Q27.** Should a parent note that mentions self-harm, purging or fainting show the emergency message, as the
+  chat does? Notes are not scanned today.
+
 ---
 
 **Reviewer:** ______________________  **Role / license:** ______________________  **Date:** __________
 
 Where to change things after review: outcome words in `src/lib/outcomes.js`; refusal, hard-meal, calm-screen and debrief text in
 `src/lib/supportCopy.js`; warning signs in `src/components/WarningSignsCard.jsx`; week highlights in
-`src/lib/weekHighlights.js`; starter ideas in `src/lib/starterFoods.js`; chat replies in `src/lib/aiSafety.js`.
+`src/lib/weekHighlights.js`; starter ideas in `src/lib/starterFoods.js`; chat replies in `src/lib/aiSafety.js`; Notes wording in `src/pages/NotesView.jsx` and
+`src/pages/ClinicianNotesView.jsx`.

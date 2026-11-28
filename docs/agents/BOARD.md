@@ -14,6 +14,14 @@ Status values: `in progress`, `blocked`, `ready for review`.
 
 Newest first. Each entry: who, what changed, what is unverified, what the next agent should do.
 
+### 2026-11-28 claude -> humans: founder feedback batch
+- Changed (#49 to #52): parent AI weekly note removed; one tap-based meal sheet on phone and desktop (no drag
+  and drop, `@dnd-kit` removed; Next meal log records foods); Notes is one conversation (notes keyed by id, so
+  several a day; opening Notes marks the other side's notes read); shared button kinds in `src/index.css`.
+- Verified: tests, build, emulator checks at 375px and 1280px with fake accounts; USDA search on the live site.
+- Unverified: a real phone; the second caregiver's view of Notes.
+- Next: clinician review of the Notes wording ("read before sessions, not right away").
+
 ### 2026-11-27 claude -> humans: account deletion on Firestore, in the Worker
 - Changed (branch claude/account-deletion): the Worker deletes an account on Firestore
   (`worker/src/accountDeletion.js`, `googleStore.js`, `googleAuth.js`); the Firestore data layer calls it.

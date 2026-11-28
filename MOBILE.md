@@ -37,8 +37,8 @@ Standard iOS/Android bottom tab bar, thumb-reachable, no "More" menu.
 |---|---|---|
 | **Today** | The 4 meal cards + supplements for one day | Default landing screen; the daily habit. |
 | **Week** | The 7×4 color status grid | At-a-glance review; tap a cell for detail. |
-| **Insights** | Stats + AI encouragement + anomaly flags | Reflection, not daily use. |
-| **Notes** | Clinician notes (from care team) + parent's own notes | Pulled out of Today's cramped right rail — the single biggest declutter. |
+| **Insights** | Stats + anomaly flags (the AI weekly note was removed 2026-11-28) | Reflection, not daily use. |
+| **Notes** | One conversation between the family and the care team (2026-11-28) | Pulled out of Today's cramped right rail — the single biggest declutter. |
 
 Supplements do not need a tab; they are a collapsible row at the bottom of Today
 since they are a daily, per-day action.
@@ -155,7 +155,7 @@ The real issues that will break or frustrate on a phone. Fix before launch.
 ## Path to a clean launch
 
 1. **Make it responsive + tap-to-add** (the blocker list) behind mobile
-   breakpoints, leaving the desktop drag experience unchanged. This alone makes
+   breakpoints. (Done; since 2026-11-28 desktop uses the same tap-based meal sheet, no drag.) This alone makes
    the app usable in a phone browser — no native packaging required.
 2. **Test on real devices** — Chrome on Android *and* Safari on iOS; they differ
    on inputs, safe areas, and scroll behavior.
