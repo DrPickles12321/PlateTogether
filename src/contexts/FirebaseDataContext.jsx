@@ -935,6 +935,7 @@ function RtdbDataProvider({ children }) {
       measurements: [],
       familySessions: [],
       familyCaregivers: [],
+      noteMembers: [],
       checkins: [],
       saveCheckin: async () => false,
       phaseHistory: [],

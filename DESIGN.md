@@ -82,6 +82,10 @@ notebook system.
   then "For <meal>", the sage "At the table" panel and one "Log <meal>" button.
 - Log a meal (src/pages/LogMealView.jsx): four outcome rows with hints and a checkmark, optional
   "How hard was it?" in sage, then Save. "Didn't eat" saves and opens the refusal plan.
+- Notes (src/pages/NotesView.jsx, src/pages/ClinicianNotesView.jsx, src/components/NoteThread.jsx): one
+  conversation between the family and the care team, the reader's side on the right in sage, the other side
+  in white, grouped by day, newest at the bottom, with the message box kept above the tab bar. Family notes
+  show "Seen by care team". The page says notes are read before sessions, not right away.
 - Refused meal (src/pages/RefusalPlanView.jsx): apricot band, the clinician's numbered plan as a
   plain list, a sage "Tell your clinician" panel.
 - Week (src/pages/WeeklyView.jsx): forest band, plain-sentence highlights (src/lib/weekHighlights.js),
