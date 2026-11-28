@@ -98,20 +98,14 @@ export default function WeeklyGrid({ onDayClick, parentNotes = [], onMarkNoteRea
     : weekOffset === 1 ? 'Next week'
     : `${MONTHS[weekDates[0].getMonth()]} ${weekDates[0].getDate()} – ${MONTHS[weekDates[6].getMonth()]} ${weekDates[6].getDate()}`
 
-  const navBtn = {
-    width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center',
-    borderRadius: 'var(--radius)', border: '1px solid var(--border-mid)', background: 'white',
-    color: 'var(--text-dark)', cursor: 'pointer',
-  }
-
   return (
     <div style={{ padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-        <button onClick={() => setWeekOffset(o => o - 1)} aria-label="Previous week" style={navBtn}><Icon name="left" /></button>
+        <button onClick={() => setWeekOffset(o => o - 1)} aria-label="Previous week" className="btn btn-secondary btn-icon"><Icon name="left" /></button>
         <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-dark)', minWidth: 96, textAlign: 'center' }}>{weekLabel}</span>
-        <button onClick={() => setWeekOffset(o => o + 1)} aria-label="Next week" style={navBtn}><Icon name="right" /></button>
+        <button onClick={() => setWeekOffset(o => o + 1)} aria-label="Next week" className="btn btn-secondary btn-icon"><Icon name="right" /></button>
         {weekOffset !== 0 && (
-          <button onClick={() => setWeekOffset(0)} style={{ border: 'none', background: 'none', color: 'var(--ink)', fontSize: 14, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer', minHeight: 44 }}>
+          <button onClick={() => setWeekOffset(0)} className="btn btn-link">
             This week
           </button>
         )}
@@ -192,7 +186,7 @@ export default function WeeklyGrid({ onDayClick, parentNotes = [], onMarkNoteRea
                     <>
                       <p className="font-hand" style={{ color: 'var(--ink)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{note.body}</p>
                       {isUnread ? (
-                        <button onClick={() => onMarkNoteRead?.(note.id)} style={{ marginTop: 6, minHeight: 44, padding: '2px 0', border: 'none', background: 'none', color: 'var(--ink)', fontSize: 13, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
+                        <button onClick={() => onMarkNoteRead?.(note.id)} className="btn btn-link" style={{ marginTop: 6, fontSize: 14 }}>
                           Mark as read
                         </button>
                       ) : (

@@ -36,12 +36,7 @@ export default function ChallengeAssigner({ challenges = [], onAdd, onRemove }) 
         <button
           onClick={handleAdd}
           disabled={!input.trim()}
-          style={{
-            background: input.trim() ? 'var(--coral)' : 'var(--border)',
-            color: 'white', border: 'none', borderRadius: 'var(--radius)', padding: '9px 18px',
-            fontSize: 13, fontWeight: 600, cursor: input.trim() ? 'pointer' : 'default',
-            fontFamily: "var(--font-ui)",
-          }}
+          className="btn btn-primary"
         >Assign</button>
       </div>
 
@@ -62,10 +57,7 @@ export default function ChallengeAssigner({ challenges = [], onAdd, onRemove }) 
               <button
                 onClick={() => onRemove(c.id)}
                 aria-label={`Remove ${c.name}`}
-                style={{
-                  background: 'none', border: 'none', cursor: 'pointer',
-                  color: 'var(--pink)', fontSize: 15, lineHeight: 1, padding: '2px 4px',
-                }}
+                className="btn btn-icon" style={{ color: 'var(--text-mid)', background: 'none' }}
               ><Icon name="close" size={18} /></button>
             </span>
           ))}

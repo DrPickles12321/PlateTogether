@@ -37,10 +37,10 @@ export default function PushToggle() {
       {support === 'ready' && (on ? (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <span style={{ fontSize: 15 }}>{TAG_IN.pushOn}</span>
-          <button type="button" onClick={turnOff} disabled={busy} style={btn}>{TAG_IN.pushTurnOff}</button>
+          <button type="button" onClick={turnOff} disabled={busy} className="btn btn-secondary">{TAG_IN.pushTurnOff}</button>
         </div>
       ) : (
-        <button type="button" onClick={turnOn} disabled={busy} style={btn}>{TAG_IN.pushTurnOn}</button>
+        <button type="button" onClick={turnOn} disabled={busy} className="btn btn-secondary">{TAG_IN.pushTurnOn}</button>
       ))}
       {failed && <p role="alert" style={{ ...note, color: 'var(--st-refused)', marginTop: 8 }}>{TAG_IN.pushFailed}</p>}
     </section>
@@ -48,7 +48,3 @@ export default function PushToggle() {
 }
 
 const note = { fontSize: 14, color: 'var(--text-mid)', lineHeight: 1.5 }
-const btn = {
-  minHeight: 44, padding: '8px 16px', borderRadius: 'var(--radius)', fontSize: 15, fontWeight: 700, cursor: 'pointer',
-  background: 'white', color: 'var(--ink)', border: '1.5px solid var(--ink-mid)',
-}

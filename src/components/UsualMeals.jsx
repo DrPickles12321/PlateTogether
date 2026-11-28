@@ -29,8 +29,8 @@ export function UsualMealsList({ usualMeals, mealKey, mealItems, foodItems, onAd
               {confirming === m.id ? (
                 <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', minHeight: 56 }}>
                   <span style={{ flex: 1, fontSize: 15 }}>Delete "{m.name}"?</span>
-                  <button type="button" onClick={() => { onDelete(m.id); setConfirming(null) }} style={smallBtn(true)}>Delete</button>
-                  <button type="button" onClick={() => setConfirming(null)} style={smallBtn(false)}>Keep</button>
+                  <button type="button" onClick={() => { onDelete(m.id); setConfirming(null) }} className="btn btn-primary">Delete</button>
+                  <button type="button" onClick={() => setConfirming(null)} className="btn btn-quiet">Keep</button>
                 </div>
               ) : (
                 <>
@@ -98,10 +98,7 @@ export function SaveUsualMeal({ usualMeals, mealKey, mealLabel, mealItems, onSav
 
   if (!open) {
     return (
-      <button type="button" onClick={start} style={{
-        display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, marginTop: 4, padding: 0,
-        border: 'none', background: 'none', color: 'var(--ink)', fontSize: 15, fontWeight: 600, cursor: 'pointer',
-      }}><Icon name="plus" size={16} />Save as a usual {mealLabel.toLowerCase()}</button>
+      <button type="button" onClick={start} className="btn btn-quiet" style={{ marginTop: 4 }}><Icon name="plus" size={16} />Save as a usual {mealLabel.toLowerCase()}</button>
     )
   }
 
@@ -113,18 +110,11 @@ export function SaveUsualMeal({ usualMeals, mealKey, mealLabel, mealItems, onSav
         border: '1.5px solid var(--ink-mid)', borderRadius: 'var(--radius)', background: 'white',
       }} />
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="submit" disabled={!name.trim() || saving} style={{ ...smallBtn(true), flex: 1, minHeight: 44 }}>{saving ? 'Saving…' : 'Save'}</button>
-        <button type="button" onClick={() => { setOpen(false); setError('') }} style={{ ...smallBtn(false), flex: 1, minHeight: 44 }}>Cancel</button>
+        <button type="submit" disabled={!name.trim() || saving} className="btn btn-primary" style={{ flex: 1, minHeight: 44 }}>{saving ? 'Saving…' : 'Save'}</button>
+        <button type="button" onClick={() => { setOpen(false); setError('') }} className="btn btn-quiet" style={{ flex: 1, minHeight: 44 }}>Cancel</button>
       </div>
       {error && <p role="alert" style={{ fontSize: 14, color: 'var(--highlight-ink)' }}>{error}</p>}
     </form>
   )
 }
 
-function smallBtn(primary) {
-  return {
-    minHeight: 40, padding: '0 14px', borderRadius: 'var(--radius)', fontSize: 14, fontWeight: 600, cursor: 'pointer',
-    border: primary ? 'none' : '1.5px solid var(--border-mid)',
-    background: primary ? 'var(--ink)' : 'white', color: primary ? 'var(--on-ink)' : 'var(--text-dark)',
-  }
-}

@@ -51,11 +51,11 @@ export default function AccountView() {
         {confirmSignOut ? (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span style={{ fontSize: 15, color: 'var(--text-mid)' }}>Sign out of Plate Together on this device?</span>
-            <button type="button" onClick={() => signOutOfApp({ unsent: syncPending })} style={btn('var(--ink)', 'white')}>Sign out</button>
-            <button type="button" onClick={() => setConfirmSignOut(false)} style={btn('white', 'var(--text-dark)', 'var(--border-mid)')}>Cancel</button>
+            <button type="button" onClick={() => signOutOfApp({ unsent: syncPending })} className="btn btn-primary">Sign out</button>
+            <button type="button" onClick={() => setConfirmSignOut(false)} className="btn btn-quiet">Cancel</button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirmSignOut(true)} style={btn('white', 'var(--text-dark)', 'var(--border-mid)')}>Sign out</button>
+          <button type="button" onClick={() => setConfirmSignOut(true)} className="btn btn-quiet">Sign out</button>
         )}
       </section>
 
@@ -64,7 +64,7 @@ export default function AccountView() {
         <p style={{ fontSize: 15, color: 'var(--text-mid)', lineHeight: 1.55, margin: '0 0 12px' }}>
           Deleting your account permanently removes all of your data. This can't be undone.
         </p>
-        <button type="button" onClick={() => setShowDelete(true)} style={btn('white', 'var(--st-refused)', 'var(--st-refused)')}>
+        <button type="button" onClick={() => setShowDelete(true)} className="btn btn-danger">
           Delete account
         </button>
       </section>
@@ -74,9 +74,3 @@ export default function AccountView() {
   )
 }
 
-function btn(bg, color, border) {
-  return {
-    minHeight: 44, padding: '8px 16px', borderRadius: 'var(--radius)', fontSize: 15, fontWeight: 700,
-    cursor: 'pointer', background: bg, color, border: border ? `1.5px solid ${border}` : 'none',
-  }
-}

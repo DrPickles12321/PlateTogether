@@ -146,12 +146,7 @@ export default function LoginScreen() {
         <button
           type="submit"
           disabled={loading || (mode === 'register' && !consented)}
-          style={{
-            width: '100%', minHeight: 50, borderRadius: 'var(--radius)', border: 'none', marginTop: 4,
-            background: 'var(--ink)', color: 'white', fontSize: 16, fontWeight: 700,
-            cursor: loading || (mode === 'register' && !consented) ? 'not-allowed' : 'pointer',
-            opacity: loading || (mode === 'register' && !consented) ? 0.55 : 1,
-          }}
+          className="btn btn-primary btn-block btn-lg" style={{ marginTop: 4 }}
         >
           {loading
             ? (mode === 'signin' ? 'Signing in…' : 'Creating account…')
@@ -164,7 +159,7 @@ export default function LoginScreen() {
         <button
           type="button"
           onClick={() => { setMode(mode === 'signin' ? 'register' : 'signin'); setError(''); clearLoginError() }}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink)', fontWeight: 700, fontSize: 15, padding: '10px 4px', textDecoration: 'underline', textUnderlineOffset: 3 }}
+          className="btn btn-link"
         >
           {mode === 'signin' ? 'Create one' : 'Sign in'}
         </button>

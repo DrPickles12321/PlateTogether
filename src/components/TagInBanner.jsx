@@ -44,10 +44,7 @@ export default function TagInBanner() {
             background: 'var(--ink)', color: 'var(--on-ink)', fontWeight: 600, textDecoration: 'none',
           }}>{TAG_IN.open}</Link>
         )}
-        <button type="button" onClick={dismiss} style={{
-          minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius)', border: '1.5px solid var(--ink)',
-          background: 'transparent', color: 'var(--ink)', fontWeight: 600, cursor: 'pointer',
-        }}>{TAG_IN.dismiss}</button>
+        <button type="button" onClick={dismiss} className="btn btn-secondary">{TAG_IN.dismiss}</button>
       </div>
     </div>
   )
