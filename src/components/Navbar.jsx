@@ -65,10 +65,7 @@ export default function Navbar() {
               )}
               <button
                 onClick={() => signOutOfApp({ unsent: syncPending })}
-                style={{
-                  minHeight: 44, padding: '6px 12px', fontSize: 14, fontWeight: 600, color: 'var(--text-mid)',
-                  background: 'none', border: '1px solid var(--border-mid)', borderRadius: 'var(--radius)', cursor: 'pointer',
-                }}
+                className="btn btn-quiet"
               >
                 Sign out
               </button>
@@ -77,10 +74,7 @@ export default function Navbar() {
           {isMobile && !isParent && (
             <button
               onClick={() => signOutOfApp({ unsent: syncPending })}
-              style={{
-                minHeight: 44, padding: '6px 12px', fontSize: 14, fontWeight: 600, color: 'var(--text-mid)',
-                background: 'none', border: 'none', cursor: 'pointer',
-              }}
+              className="btn btn-quiet"
             >
               Sign out
             </button>

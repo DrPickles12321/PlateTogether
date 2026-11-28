@@ -74,22 +74,13 @@ export default function DeleteAccountModal({ open, onClose, onConfirm }) {
             type="button"
             onClick={onClose}
             disabled={busy}
-            style={{
-              flex: 1, border: '1.5px solid var(--border-mid)', borderRadius: 'var(--radius)', padding: '11px 0',
-              background: '#fff', color: 'var(--text-mid)', fontSize: 14, fontWeight: 600,
-              cursor: busy ? 'default' : 'pointer', fontFamily: 'inherit',
-            }}
+            className="btn btn-quiet" style={{ flex: 1 }}
           >Cancel</button>
           <button
             type="button"
             onClick={handleDelete}
             disabled={!armed || busy}
-            style={{
-              flex: 1, border: 'none', borderRadius: 'var(--radius)', padding: '11px 0',
-              background: armed ? 'var(--ink)' : 'var(--border-mid)', color: '#fff',
-              fontSize: 14, fontWeight: 700, cursor: armed && !busy ? 'pointer' : 'default',
-              opacity: busy ? 0.7 : 1, fontFamily: 'inherit',
-            }}
+            className="btn btn-danger-solid" style={{ flex: 1 }}
           >{busy ? 'Deleting…' : 'Delete forever'}</button>
         </div>
       </div>

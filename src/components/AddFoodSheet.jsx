@@ -188,10 +188,9 @@ export default function AddFoodSheet({ open, onClose, mealLabel, mealKey, date, 
         onClose={close}
         title={`Add to ${mealLabel.toLowerCase()}`}
         footer={
-          <button type="button" onClick={close} style={{
-            width: '100%', minHeight: 52, borderRadius: 'var(--radius)', border: 'none',
-            background: 'var(--ink)', color: 'var(--on-ink)', fontSize: 17, fontWeight: 600, cursor: 'pointer',
-          }}>{mealItems.length ? `Done · ${mealItems.length} in ${mealLabel.toLowerCase()}` : 'Done'}</button>
+          <button type="button" onClick={close} className="btn btn-primary btn-block btn-lg">
+            {mealItems.length ? `Done · ${mealItems.length} in ${mealLabel.toLowerCase()}` : 'Done'}
+          </button>
         }
       >
         {/* A steady height, so the sheet doesn't jump while results narrow as you type. */}
@@ -304,17 +303,13 @@ export default function AddFoodSheet({ open, onClose, mealLabel, mealKey, date, 
                     }}><Icon name="plus" size={14} />{name}</button>
                   ))}
                 </div>
-                <button type="button" onClick={hideIdeas} style={{
-                  minHeight: 44, marginTop: 4, padding: 0, border: 'none', background: 'none',
-                  color: 'var(--text-mid)', fontSize: 14, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer',
-                }}>Hide these ideas</button>
+                <button type="button" onClick={hideIdeas} className="btn btn-link" style={{ marginTop: 4, fontSize: 14 }}>Hide these ideas</button>
               </section>
             )}
 
-            <button type="button" onClick={() => setShowIdeas(s => !s)} aria-expanded={showIdeas} style={{
-              display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, marginTop: 10, padding: 0,
-              border: 'none', background: 'none', color: 'var(--ink)', fontSize: 15, fontWeight: 600, cursor: 'pointer',
-            }}><Icon name={showIdeas ? 'up' : 'down'} size={16} />Browse food ideas</button>
+            <button type="button" onClick={() => setShowIdeas(s => !s)} aria-expanded={showIdeas} className="btn btn-quiet" style={{ marginTop: 12 }}>
+              <Icon name={showIdeas ? 'up' : 'down'} size={16} />Browse food ideas
+            </button>
             {showIdeas && (
               <SuggestedFoods onAdd={payload => addNew(payload)} existingNames={existingNames} buttonSize={40} assignedChallenges={assignedChallenges} />
             )}

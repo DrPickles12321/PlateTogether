@@ -9,13 +9,6 @@ const row = {
   padding: '10px 0', borderBottom: '1px solid var(--rule)',
 }
 
-function btn(bg, color, border) {
-  return {
-    minHeight: 44, padding: '6px 14px', borderRadius: 'var(--radius)', fontSize: 15, fontWeight: 700,
-    cursor: 'pointer', background: bg, color, border: border ? `1.5px solid ${border}` : 'none',
-  }
-}
-
 export default function CareTeamCard({ careTeam = [], onRevoke, onReEnable }) {
   const [confirmUid, setConfirmUid] = useState(null)
   const active = careTeam.filter(c => c.active !== false)
@@ -38,11 +31,11 @@ export default function CareTeamCard({ careTeam = [], onRevoke, onReEnable }) {
           {confirmUid === c.uid ? (
             <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontSize: 14, color: 'var(--text-mid)' }}>Remove their access?</span>
-              <button type="button" onClick={() => { onRevoke(c.uid); setConfirmUid(null) }} style={btn('var(--st-refused)', 'white')}>Yes, remove</button>
-              <button type="button" onClick={() => setConfirmUid(null)} style={btn('white', 'var(--text-dark)', 'var(--border-mid)')}>Cancel</button>
+              <button type="button" onClick={() => { onRevoke(c.uid); setConfirmUid(null) }} className="btn btn-danger-solid">Yes, remove</button>
+              <button type="button" onClick={() => setConfirmUid(null)} className="btn btn-quiet">Cancel</button>
             </span>
           ) : (
-            <button type="button" onClick={() => setConfirmUid(c.uid)} style={btn('white', 'var(--st-refused)', 'var(--pink-mid)')}>Remove access</button>
+            <button type="button" onClick={() => setConfirmUid(c.uid)} className="btn btn-danger">Remove access</button>
           )}
         </div>
       ))}
@@ -53,7 +46,7 @@ export default function CareTeamCard({ careTeam = [], onRevoke, onReEnable }) {
           {revoked.map(c => (
             <div key={c.uid} style={row}>
               <span style={{ fontSize: 15, color: 'var(--text-mid)', overflowWrap: 'anywhere' }}>{c.clinicianEmail}</span>
-              <button type="button" onClick={() => onReEnable(c.uid)} style={btn('white', 'var(--ink)', 'var(--ink-mid)')}>Restore access</button>
+              <button type="button" onClick={() => onReEnable(c.uid)} className="btn btn-secondary">Restore access</button>
             </div>
           ))}
         </div>

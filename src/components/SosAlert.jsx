@@ -25,13 +25,13 @@ export default function SosAlert({ sos, patientEmail, onAcknowledge }) {
               <textarea value={reply} onChange={e => setReply(e.target.value)} rows={2} placeholder="Note back to the parent (e.g. “Got your message — let's talk at our next check-in”)"
                 style={{ width: '100%', border: '1.5px solid var(--pink-mid)', borderRadius: 'var(--radius)', padding: 8, fontSize: 13, fontFamily: "var(--font-ui)", resize: 'none', boxSizing: 'border-box', marginBottom: 8 }} />
               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                <button onClick={() => { setReplyFor(null); setReply('') }} style={{ padding: '7px 14px', borderRadius: 'var(--radius)', border: '1.5px solid var(--border)', background: 'white', cursor: 'pointer', fontFamily: "var(--font-ui)" }}>Cancel</button>
+                <button onClick={() => { setReplyFor(null); setReply('') }} className="btn btn-quiet">Cancel</button>
                 <button onClick={() => { onAcknowledge(s.id, reply); setReplyFor(null); setReply('') }}
-                  style={{ padding: '7px 14px', borderRadius: 'var(--radius)', border: 'none', background: 'var(--st-refused)', color: 'white', fontWeight: 600, cursor: 'pointer', fontFamily: "var(--font-ui)" }}>Acknowledge + send</button>
+                  className="btn btn-primary">Acknowledge + send</button>
               </div>
             </div>
           ) : (
-            <button onClick={() => setReplyFor(s.id)} style={{ background: 'white', border: '1.5px solid var(--pink-mid)', color: 'var(--st-refused)', fontSize: 12, fontWeight: 700, borderRadius: 8, padding: '6px 12px', cursor: 'pointer', fontFamily: "var(--font-ui)" }}><Icon name="tick" size={15} style={{ display: 'inline-block', verticalAlign: '-3px', marginRight: 4 }} />Acknowledge</button>
+            <button onClick={() => setReplyFor(s.id)} className="btn btn-secondary"><Icon name="tick" size={15} style={{ display: 'inline-block', verticalAlign: '-3px', marginRight: 4 }} />Acknowledge</button>
           )}
         </div>
       ))}

@@ -127,12 +127,12 @@ export default function NutritionFacts({ food, onSave, onReset }) {
             <button
               onClick={() => setEditing(false)}
               disabled={saving}
-              style={btnStyle(false)}
+              className="btn btn-quiet"
             >Cancel</button>
             <button
               onClick={handleSave}
               disabled={saving || draft.calories.trim() === ''}
-              style={{ ...btnStyle(true), opacity: draft.calories.trim() === '' ? 0.45 : 1 }}
+              className="btn btn-primary"
             >{saving ? 'Saving…' : 'Save'}</button>
           </>
         ) : (
@@ -141,12 +141,12 @@ export default function NutritionFacts({ food, onSave, onReset }) {
               <button
                 onClick={handleReset}
                 disabled={saving}
-                style={btnStyle(false)}
+                className="btn btn-quiet"
               >{usda ? 'Reset to USDA' : 'Clear my values'}</button>
             )}
             <button
               onClick={startEdit}
-              style={btnStyle(true)}
+              className="btn btn-primary"
             >{values.hasData ? 'Edit values' : 'Add values'}</button>
           </>
         )}
@@ -159,12 +159,3 @@ export default function NutritionFacts({ food, onSave, onReset }) {
   )
 }
 
-function btnStyle(primary) {
-  return {
-    padding: '9px 18px', fontSize: 13, fontWeight: 600, borderRadius: 'var(--radius)',
-    cursor: 'pointer', fontFamily: "var(--font-ui)", minHeight: 44,
-    border: primary ? 'none' : '1.5px solid var(--border)',
-    background: primary ? 'var(--ink)' : 'white',
-    color: primary ? 'white' : 'var(--text-mid)',
-  }
-}

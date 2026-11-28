@@ -69,14 +69,11 @@ export default function EarlyResponseCard() {
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="submit" className="clv-pill-btn" style={{ minHeight: 44 }}>Save</button>
-            <button type="button" onClick={() => { setEditing(false); setDraft(null) }} style={{ minHeight: 44, border: 'none', background: 'none', color: 'var(--text-mid)', cursor: 'pointer' }}>Cancel</button>
+            <button type="button" onClick={() => { setEditing(false); setDraft(null) }} className="btn btn-quiet">Cancel</button>
           </div>
         </form>
       ) : (
-        <button type="button" onClick={() => setEditing(true)} style={{
-          minHeight: 44, marginTop: 6, padding: 0, border: 'none', background: 'none', color: 'var(--ink)',
-          fontSize: 14, fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer',
-        }}>Change threshold</button>
+        <button type="button" onClick={() => setEditing(true)} className="btn btn-link" style={{ marginTop: 6 }}>Change threshold</button>
       )}
     </SectionCard>
   )

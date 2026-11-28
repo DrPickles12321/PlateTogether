@@ -67,11 +67,11 @@ export default function JoinView() {
             </p>
           )}
           {state === 'ok' ? (
-            <button type="button" onClick={join} disabled={joining} style={{ ...primary, marginTop: 20 }}>
+            <button type="button" onClick={join} disabled={joining} className="btn btn-primary btn-block btn-lg" style={{ marginTop: 20 }}>
               {joining ? 'Joining…' : 'Join the family'}
             </button>
           ) : (
-            <Link to="/parent/next" style={{ ...primary, marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+            <Link to="/parent/next" className="btn btn-primary btn-block btn-lg" style={{ marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
               Go to Next meal
             </Link>
           )}
@@ -82,7 +82,3 @@ export default function JoinView() {
   )
 }
 
-const primary = {
-  width: '100%', minHeight: 52, border: 'none', borderRadius: 'var(--radius)', background: 'var(--ink)',
-  color: 'var(--on-ink)', fontSize: 17, fontWeight: 600, cursor: 'pointer',
-}

@@ -53,13 +53,7 @@ export default function Modal({ isOpen, onClose, title, children, zIndex = 50 })
             ref={closeBtnRef}
             onClick={onClose}
             aria-label="Close"
-            style={{
-              width: 32, height: 32, borderRadius: 'var(--radius)', border: '1.5px solid var(--border)',
-              background: 'var(--surface-warm)', cursor: 'pointer', fontSize: 18,
-              color: 'var(--text-mid)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              lineHeight: 1, flexShrink: 0,
-              transition: 'background 0.15s',
-            }}
+            className="btn btn-quiet btn-icon" style={{ flexShrink: 0 }}
             onMouseEnter={e => e.currentTarget.style.background = 'var(--border)'}
             onMouseLeave={e => e.currentTarget.style.background = 'var(--surface-warm)'}
           ><Icon name="close" size={18} /></button>

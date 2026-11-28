@@ -48,11 +48,7 @@ export default function HelpSheet({ open, onClose, defaultNote = '' }) {
             />
             <button
               onClick={handleSend}
-              style={{
-                marginTop: 10, width: '100%', minHeight: 48, display: 'flex', alignItems: 'center',
-                justifyContent: 'center', gap: 8, borderRadius: 'var(--radius)', border: 'none',
-                background: 'var(--ink)', color: 'white', fontSize: 15, fontWeight: 700, cursor: 'pointer',
-              }}
+              className="btn btn-primary btn-block btn-lg" style={{ marginTop: 10 }}
             ><Icon name="message" size={18} />Send to care team</button>
             <p style={{ fontSize: 13, color: 'var(--text-mid)', marginTop: 8 }}>{HARD_MEAL.notMonitored}</p>
           </>

@@ -16,20 +16,12 @@ export default function HardMomentCard({ onPlan, onMessage, onHelp, onDismiss })
       <p className="font-hand" style={{ fontSize: 18, fontWeight: 600, color: 'var(--ink)', marginBottom: 4 }}>{HARD_MEAL.title}</p>
       <p style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text-dark)', marginBottom: 12 }}>{HARD_MEAL.body}</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <button onClick={onPlan} style={btn(true)}><Icon name="notes" size={18} />{HARD_MEAL.planAction}</button>
-        <button onClick={onMessage} style={btn(false)}><Icon name="message" size={18} />{HARD_MEAL.messageAction}</button>
-        <button onClick={onHelp} style={btn(false)}><Icon name="help" size={18} />{HARD_MEAL.helpAction}</button>
-        <button onClick={onDismiss} style={{ ...btn(false), border: 'none', background: 'none', color: 'var(--text-mid)' }}>{HARD_MEAL.dismiss}</button>
+        <button onClick={onPlan} className="btn btn-primary"><Icon name="notes" size={18} />{HARD_MEAL.planAction}</button>
+        <button onClick={onMessage} className="btn btn-secondary"><Icon name="message" size={18} />{HARD_MEAL.messageAction}</button>
+        <button onClick={onHelp} className="btn btn-secondary"><Icon name="help" size={18} />{HARD_MEAL.helpAction}</button>
+        <button onClick={onDismiss} className="btn btn-quiet">{HARD_MEAL.dismiss}</button>
       </div>
     </div>
   )
 }
 
-function btn(primary) {
-  return {
-    display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '8px 14px',
-    borderRadius: 'var(--radius)', fontSize: 15, fontWeight: 700, cursor: 'pointer',
-    border: primary ? 'none' : '1.5px solid var(--ink-mid)',
-    background: primary ? 'var(--ink)' : 'white', color: primary ? 'white' : 'var(--ink)',
-  }
-}

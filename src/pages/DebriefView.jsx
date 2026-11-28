@@ -72,17 +72,17 @@ export default function DebriefView() {
         <section role="status" style={{ padding: '20px 20px 0' }}>
           <p style={{ fontSize: 18, lineHeight: 1.45, fontWeight: 600 }}>{result === 'saved' ? DEBRIEF.saved : DEBRIEF.nothingSaved}</p>
           {answers.parent === 'need_support' && (
-            <button onClick={() => setHelpOpen(true)} style={{ ...primary, width: '100%', marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <button onClick={() => setHelpOpen(true)} className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <Icon name="message" size={18} />{DEBRIEF.supportAction}
             </button>
           )}
-          <button onClick={() => navigate('/parent/next')} style={{ ...(answers.parent === 'need_support' ? secondary : primary), width: '100%', marginTop: 10 }}>{DEBRIEF.done}</button>
+          <button onClick={() => navigate('/parent/next')} className={`btn btn-lg ${answers.parent === 'need_support' ? 'btn-secondary' : 'btn-primary'}`} style={{ width: '100%', marginTop: 10 }}>{DEBRIEF.done}</button>
         </section>
       ) : worried ? (
         <section aria-labelledby="worried" style={{ padding: '18px 20px 0' }}>
           <h2 id="worried" style={{ fontSize: 20, fontWeight: 700, marginBottom: 12 }}>{DEBRIEF.worriedTitle}</h2>
           <WarningSignsCard />
-          <button onClick={() => advance()} style={{ ...secondary, width: '100%', marginTop: 16 }}>{DEBRIEF.continue}</button>
+          <button onClick={() => advance()} className="btn btn-secondary btn-lg" style={{ width: '100%', marginTop: 16 }}>{DEBRIEF.continue}</button>
         </section>
       ) : (
         <section aria-labelledby="question">
@@ -103,7 +103,7 @@ export default function DebriefView() {
             ))}
           </div>
           <div style={{ padding: '12px 20px 0' }}>
-            <button onClick={() => advance()} style={{ ...secondary, width: '100%' }}>{DEBRIEF.skip}</button>
+            <button onClick={() => advance()} className="btn btn-quiet btn-lg" style={{ width: '100%' }}>{DEBRIEF.skip}</button>
           </div>
         </section>
       )}
@@ -115,13 +115,4 @@ export default function DebriefView() {
       />
     </div>
   )
-}
-
-const primary = {
-  minHeight: 52, padding: '0 18px', border: 'none', borderRadius: 'var(--radius)',
-  background: 'var(--ink)', color: 'var(--on-ink)', fontSize: 17, fontWeight: 600, cursor: 'pointer',
-}
-const secondary = {
-  minHeight: 52, padding: '0 18px', border: '1.5px solid var(--border-mid)', borderRadius: 'var(--radius)',
-  background: 'white', color: 'var(--text-dark)', fontSize: 17, fontWeight: 600, cursor: 'pointer',
 }

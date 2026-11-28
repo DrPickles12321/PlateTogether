@@ -120,7 +120,7 @@ export default function ChatWidget() {
           {showSos ? (
             <div style={{ padding: 14, borderTop: '1px solid var(--border)' }}>
               {sosSent ? (
-                <p role="status" style={{ fontSize: 15, color: 'var(--text-dark)', lineHeight: 1.5 }}>Sent. Your care team will see it next time they open Plate Together. This is not an emergency line. <button onClick={() => { setShowSos(false); setSosSent(false) }} style={{ border: 'none', background: 'none', color: 'var(--ink)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', minHeight: 44 }}>Back to chat</button></p>
+                <p role="status" style={{ fontSize: 15, color: 'var(--text-dark)', lineHeight: 1.5 }}>Sent. Your care team will see it next time they open Plate Together. This is not an emergency line. <button onClick={() => { setShowSos(false); setSosSent(false) }} className="btn btn-link">Back to chat</button></p>
               ) : (
                 <>
                   <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-dark)', marginBottom: 6 }}>Let your care team know?</p>
@@ -130,8 +130,8 @@ export default function ChatWidget() {
                   <textarea value={sosNote} onChange={e => setSosNote(e.target.value)} placeholder="Add a note (optional)…" rows={2}
                     style={{ width: '100%', border: '1.5px solid var(--border)', borderRadius: 10, padding: 8, fontSize: 13, fontFamily: "var(--font-ui)", resize: 'none', boxSizing: 'border-box', marginBottom: 8 }} />
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button onClick={() => setShowSos(false)} style={{ flex: 1, padding: 10, borderRadius: 10, border: '1.5px solid var(--border)', background: 'white', color: 'var(--text-mid)', fontWeight: 600, cursor: 'pointer', fontFamily: "var(--font-ui)" }}>Cancel</button>
-                    <button onClick={confirmSos} style={{ flex: 1, padding: 10, borderRadius: 10, border: 'none', background: 'var(--ink)', color: 'white', fontWeight: 600, cursor: 'pointer', fontFamily: "var(--font-ui)" }}>Send</button>
+                    <button onClick={() => setShowSos(false)} className="btn btn-quiet" style={{ flex: 1 }}>Cancel</button>
+                    <button onClick={confirmSos} className="btn btn-primary" style={{ flex: 1 }}>Send</button>
                   </div>
                 </>
               )}

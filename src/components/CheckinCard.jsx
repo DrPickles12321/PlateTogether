@@ -38,7 +38,7 @@ export default function CheckinCard() {
           {needsSupportNow(done) && (
             <>
               <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 8 }}>{CHECKIN.heavy}</p>
-              <button type="button" onClick={() => setHelpOpen(true)} style={{ ...chip(true), marginTop: 10 }}>{CHECKIN.message}</button>
+              <button type="button" onClick={() => setHelpOpen(true)} className="btn btn-primary" style={{ marginTop: 10 }}>{CHECKIN.message}</button>
             </>
           )}
         </div>
@@ -48,10 +48,10 @@ export default function CheckinCard() {
           <p id="checkin-q" style={{ fontSize: 15, fontWeight: 600, margin: '12px 0 8px' }}>{strain == null ? CHECKIN.strain : CHECKIN.support}</p>
           <div role="group" aria-labelledby="checkin-q" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {(strain == null ? STRAIN : SUPPORT).map(([value, word]) => (
-              <button key={value} type="button" onClick={() => (strain == null ? setStrain(value) : answer(value))} style={chip(false)}>{word}</button>
+              <button key={value} type="button" onClick={() => (strain == null ? setStrain(value) : answer(value))} className="btn btn-secondary">{word}</button>
             ))}
           </div>
-          <button type="button" onClick={skip} style={{ minHeight: 44, marginTop: 6, padding: 0, border: 'none', background: 'none', color: 'var(--text-mid)', fontSize: 14, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>{CHECKIN.notNow}</button>
+          <button type="button" onClick={skip} className="btn btn-quiet" style={{ marginTop: 6 }}>{CHECKIN.notNow}</button>
         </>
       )}
       <HelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} defaultNote={CHECKIN.note} />
@@ -59,9 +59,3 @@ export default function CheckinCard() {
   )
 }
 
-function chip(primary) {
-  return {
-    minHeight: 44, padding: '8px 14px', borderRadius: 'var(--radius)', fontSize: 15, fontWeight: 600, cursor: 'pointer',
-    border: primary ? 'none' : '1.5px solid var(--ink-mid)', background: primary ? 'var(--ink)' : 'white', color: primary ? 'var(--on-ink)' : 'var(--ink)',
-  }
-}

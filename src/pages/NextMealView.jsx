@@ -96,7 +96,7 @@ export default function NextMealView() {
       {justSaved && (
         <div role="status" className="nb-ink-settle" style={{ ...edge, borderTop: 'none', background: 'var(--ink-light)', padding: '6px 8px 6px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <span style={{ fontSize: 15 }}>Saved: {justSaved.label}, {OUTCOME_META[justSaved.status]?.label.toLowerCase()}.</span>
-          <button onClick={undo} style={{ minHeight: 44, padding: '0 12px', border: 'none', background: 'none', color: 'var(--ink)', fontSize: 15, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>Undo</button>
+          <button onClick={undo} className="btn btn-link">Undo</button>
         </div>
       )}
 

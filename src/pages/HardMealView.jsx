@@ -89,9 +89,9 @@ export default function HardMealView() {
             }}>{lines[index]}</p>
             <div style={{ display: 'flex', gap: 10 }}>
               {index > 0 && (
-                <button onClick={() => setIndex(i => i - 1)} style={secondary}>{CALM.back}</button>
+                <button onClick={() => setIndex(i => i - 1)} className="btn btn-secondary btn-lg">{CALM.back}</button>
               )}
-              <button onClick={() => setIndex(i => (last ? 0 : i + 1))} style={{ ...primary, flex: 1 }}>
+              <button onClick={() => setIndex(i => (last ? 0 : i + 1))} className="btn btn-primary btn-lg" style={{ flex: 1 }}>
                 {last ? CALM.again : CALM.next}
               </button>
             </div>
@@ -112,7 +112,7 @@ export default function HardMealView() {
             {asked ? (
               <p role="status" style={{ fontSize: 15, lineHeight: 1.5, background: 'var(--ink-light)', padding: '10px 14px', borderRadius: 'var(--radius)' }}>{TAG_IN.asked(name)}</p>
             ) : (
-              <button onClick={askToCome} style={{ ...primary, width: '100%' }}>
+              <button onClick={askToCome} className="btn btn-primary btn-lg" style={{ width: '100%' }}>
                 {TAG_IN.ask(name)}
               </button>
             )}
@@ -121,7 +121,7 @@ export default function HardMealView() {
       })()}
 
       <div style={{ padding: '18px 20px 0', display: 'grid', gap: 6 }}>
-        <button onClick={finish} style={{ ...secondary, width: '100%' }}>{CALM.end}</button>
+        <button onClick={finish} className="btn btn-secondary btn-lg" style={{ width: '100%' }}>{CALM.end}</button>
         <p style={{ fontSize: 14, color: 'var(--text-mid)', textAlign: 'center' }}>{CALM.endHint}</p>
       </div>
 
@@ -134,11 +134,3 @@ export default function HardMealView() {
   )
 }
 
-const primary = {
-  minHeight: 56, padding: '0 18px', border: 'none', borderRadius: 'var(--radius)',
-  background: 'var(--ink)', color: 'var(--on-ink)', fontSize: 18, fontWeight: 600, cursor: 'pointer',
-}
-const secondary = {
-  minHeight: 56, padding: '0 18px', border: '1.5px solid var(--border-mid)', borderRadius: 'var(--radius)',
-  background: 'white', color: 'var(--text-dark)', fontSize: 17, fontWeight: 600, cursor: 'pointer',
-}

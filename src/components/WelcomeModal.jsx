@@ -76,11 +76,7 @@ export default function WelcomeModal({ role }) {
         <button
           type="button"
           onClick={dismiss}
-          style={{
-            width: '100%', border: 'none', borderRadius: 'var(--radius)', padding: '13px 0',
-            background: 'var(--ink)',
-            color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
-          }}
+          className="btn btn-primary btn-block btn-lg"
         >Get started</button>
       </div>
     </div>

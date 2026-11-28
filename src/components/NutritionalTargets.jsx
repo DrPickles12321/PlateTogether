@@ -109,12 +109,7 @@ export default function NutritionalTargets() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 18 }}>
             <button
               onClick={handleSave}
-              style={{
-                padding: '10px 28px', borderRadius: 'var(--radius)', border: 'none',
-                background: 'var(--ink)',
-                color: 'white', fontWeight: 600, fontSize: 14, cursor: 'pointer',
-                fontFamily: "var(--font-ui)", transition: 'opacity 0.15s',
-              }}
+              className="btn btn-primary"
               onMouseEnter={e => { e.currentTarget.style.opacity = '0.88' }}
               onMouseLeave={e => { e.currentTarget.style.opacity = '1' }}
             >

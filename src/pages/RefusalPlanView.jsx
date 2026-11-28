@@ -76,10 +76,7 @@ export default function RefusalPlanView() {
               id="refusal-extra" type="text" value={extra} maxLength={300} onChange={e => setExtra(e.target.value)}
               style={{ boxSizing: 'border-box', width: '100%', minHeight: 48, padding: '8px 14px', border: '1.5px solid var(--ink-mid)', borderRadius: 'var(--radius)', fontSize: 17, background: 'white' }}
             />
-            <button onClick={send} style={{
-              marginTop: 10, width: '100%', minHeight: 52, border: 'none', borderRadius: 'var(--radius)',
-              background: 'var(--ink)', color: 'var(--on-ink)', fontSize: 17, fontWeight: 600, cursor: 'pointer',
-            }}>{REFUSAL.send}</button>
+            <button onClick={send} className="btn btn-primary btn-block btn-lg" style={{ marginTop: 10 }}>{REFUSAL.send}</button>
             <p style={{ fontSize: 13, color: 'var(--text-mid)', marginTop: 8 }}>{HARD_MEAL.notMonitored}</p>
           </>
         )}
@@ -90,7 +87,7 @@ export default function RefusalPlanView() {
           display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, borderRadius: 'var(--radius)',
           border: '1.5px solid var(--border-mid)', background: 'white', color: 'var(--text-dark)', fontWeight: 600, textDecoration: 'none',
         }}>{REFUSAL.done}</Link>
-        <button onClick={() => setHelpOpen(true)} style={{ minHeight: 44, border: 'none', background: 'none', color: 'var(--ink)', fontSize: 15, fontWeight: 600, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+        <button onClick={() => setHelpOpen(true)} className="btn btn-link">
           {REFUSAL.worried}
         </button>
       </div>
