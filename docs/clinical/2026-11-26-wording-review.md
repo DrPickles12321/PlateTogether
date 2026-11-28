@@ -277,6 +277,19 @@ Once a week on Next meal, for each caregiver. About the parent, not the child.
 - **Q24.** Are two questions enough, and are these the right two? Should "very hard" also notify the clinician
   straight away rather than waiting for the session?
 
+## 16. Relapse watch (clinicians only)
+
+From phase 2 on, on the clinician overview and in the session summary. Never shown to the family.
+
+| # | Where | Text | Keep / Change / Cut |
+|---|---|---|---|
+| 16.1 | Flag | "Hard meals are coming back: worth a look." | |
+| 16.2 | Counts | "Hard meals: 4 of 26 in the last two weeks (4 not eaten), against 1 of 56 in the four weeks before." | |
+| 16.3 | Otherwise | "No rise in hard meals." / "Not enough meals logged yet to compare…" / "Not used in phase 1, where hard meals are expected." | |
+
+- **Q25.** Are the thresholds right: 3 or more hard meals, 2 or more not eaten, at least twice the rate of the
+  four weeks before? Should distress or skipped meals count too?
+
 ---
 
 **Reviewer:** ______________________  **Role / license:** ______________________  **Date:** __________

@@ -6,6 +6,7 @@ import SosAlert from '../components/SosAlert'
 import WorthTalkingAbout from '../components/WorthTalkingAbout'
 import MeasurementsCard from '../components/MeasurementsCard'
 import EarlyResponseCard from '../components/EarlyResponseCard'
+import RelapseWatchCard from '../components/RelapseWatchCard'
 import CaregiverStrainCard from '../components/CaregiverStrainCard'
 import ParentsInSyncCard from '../components/ParentsInSyncCard'
 import { familyName } from '../lib/childProfile'
@@ -54,6 +55,9 @@ export default function ClinicianOverview() {
       </RevealSection>
       <RevealSection eyebrow="Early response">
         <EarlyResponseCard />
+      </RevealSection>
+      <RevealSection eyebrow="Relapse watch">
+        <RelapseWatchCard />
       </RevealSection>
       <RevealSection eyebrow="The parents">
         <ParentsInSyncCard />
