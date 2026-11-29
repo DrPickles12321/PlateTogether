@@ -4,24 +4,25 @@ import { useFirebaseData } from '../contexts/FirebaseDataContext'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { localIsoDate } from '../lib/constants'
 import { NEXT_MEALS, pickNextMeal, shortTime, timeUntil } from '../lib/nextMeal'
-import { sameAsYesterday } from '../lib/quickLog'
-import { OUTCOME_META } from '../lib/outcomes'
+import { sameAsYesterday, STATUS_TO_OUTCOME } from '../lib/quickLog'
+import { OUTCOME_META, OUTCOME_ORDER } from '../lib/outcomes'
+import { quietSpell } from '../lib/quietSpell'
 import { loggerName } from '../lib/firestoreViews'
 import { useAuth } from '../contexts/AuthContext'
-import { CALM } from '../lib/supportCopy'
+import { CALM, QUICK_LOG } from '../lib/supportCopy'
 import { OutcomeMark } from '../components/Icon'
 import HelpSheet from '../components/HelpSheet'
 import CheckinCard from '../components/CheckinCard'
 import InstallCard from '../components/InstallCard'
 
 // The parent's home: a forest band with the one meal that matters now and how the day has gone
-// so far, then what the care plan says about it, then one button to log it. Logging happens on
-// its own screen (LogMealView) so the home stays calm.
+// so far, then what the care plan says about it, then one tap to say how it went. A busy parent
+// should never need more than that; foods and how hard it was are optional, on LogMealView.
 const label13 = { fontSize: 13, fontWeight: 600, color: 'var(--ink)', padding: '18px 20px 6px' }
 
 export default function NextMealView() {
   const { mealStatuses = {}, allMealItems = {}, setMealStatus } = useOutletContext()
-  const { mealTimesByDate = {}, assignedChallenges = [], carePlan, mealLoggedBy = {}, caregivers = [] } = useFirebaseData()
+  const { mealTimesByDate = {}, assignedChallenges = [], carePlan, mealLoggedBy = {}, caregivers = [], quickLogMeal } = useFirebaseData()
   const isMobile = useIsMobile()
   const { user } = useAuth()
   const location = useLocation()
@@ -47,10 +48,21 @@ export default function NextMealView() {
     ? { borderTop: '1px solid var(--rule)', borderBottom: '1px solid var(--rule)' }
     : { border: '1px solid var(--rule)' }
 
+  const away = quietSpell(mealStatuses, today).quiet
+
   function undo() {
     if (!justSaved) return
     setMealStatus(today, justSaved.key, null)
     setJustSaved(null)
+  }
+
+  // One tap saves. "Didn't eat" goes on to the family's refusal plan, as it does from the full log screen.
+  function logNow(status) {
+    if (!next) return
+    if (status === 'skipped') setMealStatus(today, next.key, 'skipped')
+    else quickLogMeal(today, next.key, { outcome: STATUS_TO_OUTCOME[status] })
+    if (status === 'refused') navigate(`/parent/next/refused/${today}/${next.key}`)
+    else setJustSaved({ key: next.key, label: next.label, status })
   }
 
   return (
@@ -97,8 +109,19 @@ export default function NextMealView() {
       {justSaved && (
         <div role="status" className="nb-ink-settle" style={{ ...edge, borderTop: 'none', background: 'var(--ink-light)', padding: '6px 8px 6px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <span style={{ fontSize: 15 }}>Saved: {justSaved.label}, {OUTCOME_META[justSaved.status]?.label.toLowerCase()}.</span>
-          <button onClick={undo} className="btn btn-link">Undo</button>
+          <span style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+            {justSaved.status !== 'skipped' && (
+              <Link to={`/parent/next/log/${justSaved.key}`} className="btn btn-link">{QUICK_LOG.addDetails}</Link>
+            )}
+            <button onClick={undo} className="btn btn-link">Undo</button>
+          </span>
         </div>
+      )}
+
+      {away && !justSaved && (
+        <p role="status" style={{ ...edge, borderTop: 'none', background: 'var(--ink-light)', padding: '12px 20px', fontSize: 15, lineHeight: 1.45 }}>
+          {QUICK_LOG.welcomeBack}
+        </p>
       )}
 
       {next ? (
@@ -139,11 +162,28 @@ export default function NextMealView() {
             )}
           </section>
 
-          <div style={{ padding: '16px 20px 4px' }}>
-            <Link to={`/parent/next/log/${next.key}`} style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, borderRadius: 'var(--radius)',
-              background: 'var(--ink)', color: 'var(--on-ink)', fontSize: 17, fontWeight: 600, textDecoration: 'none',
-            }}>Log {next.label.toLowerCase()}</Link>
+          <section aria-labelledby="log-now" style={{ padding: '18px 20px 4px' }}>
+            <h2 id="log-now" style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.01em' }}>{QUICK_LOG.heading(next.label)}</h2>
+            <p style={{ fontSize: 14, color: 'var(--text-mid)', margin: '2px 0 10px' }}>{QUICK_LOG.hint}</p>
+            <div role="group" aria-labelledby="log-now" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+              {OUTCOME_ORDER.map(key => {
+                const m = OUTCOME_META[key]
+                return (
+                  <button key={key} type="button" onClick={() => logNow(key)} style={{
+                    display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: '8px 12px',
+                    borderRadius: 'var(--radius)', border: '1.5px solid var(--ink-mid)', background: 'white',
+                    color: 'var(--text-dark)', fontSize: 16, fontWeight: 600, textAlign: 'left', cursor: 'pointer',
+                    WebkitTapHighlightColor: 'transparent',
+                  }}>
+                    <OutcomeMark mark={m.mark} size={20} color={m.color} />
+                    <span style={{ minWidth: 0 }}>{m.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <Link to={`/parent/next/log/${next.key}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, marginTop: 4, fontSize: 15, fontWeight: 600 }}>
+              {QUICK_LOG.details}
+            </Link>
             <Link to={`/parent/next/hard/${next.key}`} style={{
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 56, marginTop: 10,
               borderRadius: 'var(--radius)', border: '1.5px solid var(--ink-mid)', background: 'white', color: 'var(--ink)', textDecoration: 'none',
@@ -151,7 +191,7 @@ export default function NextMealView() {
               <span style={{ fontSize: 17, fontWeight: 600 }}>{CALM.entry}</span>
               <span style={{ fontSize: 13, color: 'var(--text-mid)' }}>{CALM.entryHint}</span>
             </Link>
-          </div>
+          </section>
         </>
       ) : (
         <p style={{ fontSize: 16, color: 'var(--text-mid)', lineHeight: 1.5, padding: '18px 20px 0' }}>

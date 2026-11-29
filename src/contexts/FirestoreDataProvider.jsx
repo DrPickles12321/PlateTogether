@@ -26,7 +26,7 @@ import { newInviteCode, inviteExpiry, openInvites as openInvitesFrom } from '../
 import { isoWeek, checkinId } from '../lib/checkins'
 import { fetchFoodInfo, hasFoodProxy, lookupForBackfill } from '../lib/foodData'
 import { foodsNeedingNutrition, backfillPatch, BACKFILL_PER_VISIT } from '../lib/nutritionBackfill'
-import { quickLogPatch } from '../lib/quickLog'
+import { quickLogPatch, shiftIsoDate } from '../lib/quickLog'
 import { resolveViewingPatient, viewingStorageKey, visibleCareTeam } from '../lib/viewingPatient'
 import { normalizeCarePlan } from '../lib/carePlan'
 import { buildUsualMeal } from '../lib/usualMeals'
@@ -94,7 +94,8 @@ export default function FirestoreDataProvider({ children }) {
   const ownState = useMemo(() => buildFamilyState(own.events), [own.events])
   const ownViews = useMemo(() => legacyViews(ownState), [ownState])
 
-  // ── A clinician's families, with this week's meals for the list ─────────────
+  // ── A clinician's families, with two weeks of meals for the list ────────────
+  // Two weeks, not one, so "Nothing logged since Fri" still shows on a Monday (lib/quietSpell.js).
   const linked = useMemo(
     () => (userDoc.uid === uid && role === 'clinician' ? patientsFromUserDoc(userDoc.data) : []),
     [userDoc, uid, role],
@@ -103,7 +104,7 @@ export default function FirestoreDataProvider({ children }) {
   const [weekRaw, setWeekRaw] = useState({})
   useEffect(() => {
     if (!uid || !linkedKey) return
-    const monday = getWeekIsoDates(0)[0]
+    const since = [getWeekIsoDates(0)[0], shiftIsoDate(localIsoDate(), -13)].sort()[0]
     const put = (pUid, patch) => setWeekRaw(prev => ({ ...prev, [pUid]: { ...(prev[pUid] || {}), ...patch } }))
     const ignore = () => {}
     const unsubs = linkedKey.split(',').flatMap(fid => {
@@ -111,7 +112,7 @@ export default function FirestoreDataProvider({ children }) {
       const base = `families/${fid}`
       return [
         onSnapshot(doc(fsdb, base), s => put(pUid, { family: s.data() || null }), ignore),
-        onSnapshot(query(collection(fsdb, `${base}/events`), where('date', '>=', monday)), s => put(pUid, { weekEvents: listOf(s) }), ignore),
+        onSnapshot(query(collection(fsdb, `${base}/events`), where('date', '>=', since)), s => put(pUid, { weekEvents: listOf(s) }), ignore),
         onSnapshot(query(collection(fsdb, `${base}/events`), where('type', 'in', ['note.caregiver', 'note.read', 'sos.open', 'sos.resolve'])), s => put(pUid, { noteEvents: listOf(s) }), ignore),
         onSnapshot(collection(fsdb, `${base}/members`), s => put(pUid, { members: listOf(s) }), ignore),
         onSnapshot(query(collection(fsdb, `${base}/sessions`), where('by', '==', uid)), s => put(pUid, { sessions: listOf(s) }), ignore),

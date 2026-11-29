@@ -21,7 +21,9 @@ export default function LogMealView() {
   const { state: from } = useLocation()
   const today = localIsoDate()
   const info = NEXT_MEALS.find(m => m.key === meal)
-  const [status, setStatus] = useState(() => mealStatuses[today]?.[meal] || null)
+  // The saved answer shows until the parent picks another, including after a reload, when it arrives late.
+  const [picked, setStatus] = useState(null)
+  const status = picked ?? mealStatuses[today]?.[meal] ?? null
   const [difficulty, setDifficulty] = useState(null)
 
   if (!info) return <Navigate to="/parent/next" replace />

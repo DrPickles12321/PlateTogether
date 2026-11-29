@@ -3,6 +3,7 @@ import { buildSessionPrep } from '../lib/sessionPrep'
 import { getWeekIsoDates } from '../lib/insights'
 import { localIsoDate } from '../lib/constants'
 import { OUTCOME_META } from '../lib/outcomes'
+import { quietSpell } from '../lib/quietSpell'
 
 // The top of a family's file: what is worth raising in the next session, in plain sentences, each
 // with the entries behind it. Facts from the family's own logs only. Not an assessment.
@@ -17,9 +18,17 @@ export default function WorthTalkingAbout({ mealStatuses, mealDistress, allMealI
     today: localIsoDate(),
   }), [mealStatuses, mealDistress, allMealItems])
 
+  const spell = useMemo(() => quietSpell(mealStatuses, localIsoDate()), [mealStatuses])
   const unread = parentNotes.filter(n => n.body && !n.read_at)
   const items = []
   if (sosOpen) items.push({ warm: true, title: 'Asked for support.', text: 'The family sent a message for the care team. See it at the top of this page.' })
+  if (spell.quiet) {
+    items.push({
+      warm: true,
+      title: `No meals logged since ${dayLabel(spell.lastLogged)}.`,
+      text: `That is ${spell.days} days. A quiet stretch can mean a hard one; a short note from the Notes tab lets the family know you noticed.`,
+    })
+  }
   if (prep.hardEntries.length) {
     items.push({
       warm: true,

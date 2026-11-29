@@ -339,6 +339,25 @@ Example (fake family, before and after the app's checks):
 - **Q29.** Is four weeks the right window, and should clinic measurements be included (they are left out today so
   weight numbers never reach the model)?
 
+## 19. One-tap logging and families who go quiet
+
+Families stop logging when weeks get hard, which is when the team most needs to know. Logging is now one tap on the
+parent's home, a parent coming back after a gap is told not to catch up, and the clinician sees when a family has
+gone quiet. "Quiet" means nothing logged for two or more calendar days (logged Tuesday, quiet from Thursday).
+
+| # | Where | Wording | Keep / Change / Cut |
+|---|---|---|---|
+| 19.1 | Parent home, above the four answers | "How did dinner go?" / "Tap one when the meal is over. It saves straight away." | |
+| 19.2 | Parent home, after a tap | "Saved: Dinner, ate it all." with "Add details" and "Undo" | |
+| 19.3 | Parent home, after two or more days with nothing logged | "Welcome back. No need to fill in the days you missed: start again from today." | |
+| 19.4 | Clinician family list | "Nothing logged since Fri" (or a date, after a week) | |
+| 19.5 | Clinician Overview, Worth talking about | "No meals logged since Tue, Nov 24. That is 3 days. A quiet stretch can mean a hard one; a short note from the Notes tab lets the family know you noticed." | |
+
+- **Q30.** Is two days the right point to flag a family? Some families log in batches at night.
+- **Q31.** Is "start again from today" right, or would you rather families fill in missed days when they can?
+  Filling in is more complete; not asking is less likely to make them give up.
+- **Q32.** Is "A quiet stretch can mean a hard one" fair to say to clinicians, or too much of an interpretation?
+
 ---
 
 **Reviewer:** ______________________  **Role / license:** ______________________  **Date:** __________
