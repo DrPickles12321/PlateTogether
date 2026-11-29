@@ -6,6 +6,7 @@ import CareTeamCard from '../components/CareTeamCard'
 import ChildProfileCard from '../components/ChildProfileCard'
 import CaregiversCard from '../components/CaregiversCard'
 import PushToggle from '../components/PushToggle'
+import InstallCard from '../components/InstallCard'
 import { signOutOfApp } from '../lib/signOut'
 
 const section = { marginTop: 28, paddingTop: 20, borderTop: '1px solid var(--rule)' }
@@ -42,6 +43,7 @@ export default function AccountView() {
 
       <CaregiversCard />
 
+      <InstallCard />
       <PushToggle />
 
       <CareTeamCard careTeam={careTeam} onRevoke={revokeCareTeamAccess} onReEnable={reEnableCareTeamAccess} />

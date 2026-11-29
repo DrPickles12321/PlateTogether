@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { NutritionalTargetsProvider } from './contexts/NutritionalTargetsContext'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
@@ -6,23 +6,51 @@ import { FirebaseDataProvider } from './contexts/FirebaseDataContext'
 import Navbar from './components/Navbar'
 import LoginScreen from './components/LoginScreen'
 import ParentView from './pages/ParentView'
-import DailyView from './pages/DailyView'
 import NextMealView from './pages/NextMealView'
-import LogMealView from './pages/LogMealView'
-import RefusalPlanView from './pages/RefusalPlanView'
-import HardMealView from './pages/HardMealView'
-import DebriefView from './pages/DebriefView'
-import JoinView from './pages/JoinView'
-import WeeklyView from './pages/WeeklyView'
-import StatsView from './pages/StatsView'
-import NotesView from './pages/NotesView'
-import AccountView from './pages/AccountView'
-import ClinicianView from './pages/ClinicianView'
-import ClinicianOverview from './pages/ClinicianOverview'
-import ClinicianInsights from './pages/ClinicianInsights'
-import ClinicianCarePlan from './pages/ClinicianCarePlan'
-import ClinicianNotesView from './pages/ClinicianNotesView'
-import ClinicianSummary from './pages/ClinicianSummary'
+
+// Each screen is its own chunk, so a parent's phone doesn't download the clinician screens before the first
+// paint. Next meal (where parents land) stays in the main bundle. The rest of the role's screens are fetched
+// in the background once the app is idle (see prefetchFor), so the service worker has them for offline use.
+const parentPages = {
+  DailyView: () => import('./pages/DailyView'),
+  LogMealView: () => import('./pages/LogMealView'),
+  RefusalPlanView: () => import('./pages/RefusalPlanView'),
+  HardMealView: () => import('./pages/HardMealView'),
+  DebriefView: () => import('./pages/DebriefView'),
+  JoinView: () => import('./pages/JoinView'),
+  WeeklyView: () => import('./pages/WeeklyView'),
+  StatsView: () => import('./pages/StatsView'),
+  NotesView: () => import('./pages/NotesView'),
+  AccountView: () => import('./pages/AccountView'),
+}
+const clinicianPages = {
+  ClinicianView: () => import('./pages/ClinicianView'),
+  ClinicianOverview: () => import('./pages/ClinicianOverview'),
+  ClinicianInsights: () => import('./pages/ClinicianInsights'),
+  ClinicianCarePlan: () => import('./pages/ClinicianCarePlan'),
+  ClinicianNotesView: () => import('./pages/ClinicianNotesView'),
+  ClinicianSummary: () => import('./pages/ClinicianSummary'),
+}
+const P = Object.fromEntries(Object.entries({ ...parentPages, ...clinicianPages }).map(([k, load]) => [k, lazy(load)]))
+
+function prefetchFor(role) {
+  const loads = Object.values(role === 'clinician' ? clinicianPages : parentPages)
+  const run = () => loads.forEach(load => load().catch(() => {}))
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 })
+  else setTimeout(run, 1500)
+}
+
+function PageLoading() {
+  return (
+    <div role="status" aria-label="Loading" style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
+      <div style={{
+        width: 28, height: 28, borderRadius: '50%',
+        border: '3px solid var(--ink-mid)', borderTopColor: 'var(--ink)',
+        animation: 'spin 0.8s linear infinite',
+      }} />
+    </div>
+  )
+}
 
 function AppLayout() {
   const { user, role } = useAuth()
@@ -41,6 +69,8 @@ function AppLayout() {
       navigate('/clinician', { replace: true })
     }
   }, [user, role, pathname, navigate])
+
+  useEffect(() => { if (user && role) prefetchFor(role) }, [user, role])
 
   // Still resolving auth state — show neutral spinner
   if (user === undefined) {
@@ -67,32 +97,34 @@ function AppLayout() {
   return (
     <>
       {pathname !== '/' && <Navbar />}
+      <Suspense fallback={<PageLoading />}>
       <Routes>
         <Route path="/" element={<Navigate to="/parent/next" replace />} />
         <Route path="/parent" element={<ParentView />}>
           <Route index element={<Navigate to="next" replace />} />
           <Route path="next" element={<NextMealView />} />
-          <Route path="next/log/:meal" element={<LogMealView />} />
-          <Route path="next/refused/:date/:meal" element={<RefusalPlanView />} />
-          <Route path="next/hard/:meal" element={<HardMealView />} />
-          <Route path="next/debrief/:date/:meal" element={<DebriefView />} />
-          <Route path="join/:code" element={<JoinView />} />
-          <Route path="daily" element={<DailyView />} />
-          <Route path="weekly" element={<WeeklyView />} />
-          <Route path="stats" element={<StatsView />} />
-          <Route path="notes" element={<NotesView />} />
-          <Route path="account" element={<AccountView />} />
+          <Route path="next/log/:meal" element={<P.LogMealView />} />
+          <Route path="next/refused/:date/:meal" element={<P.RefusalPlanView />} />
+          <Route path="next/hard/:meal" element={<P.HardMealView />} />
+          <Route path="next/debrief/:date/:meal" element={<P.DebriefView />} />
+          <Route path="join/:code" element={<P.JoinView />} />
+          <Route path="daily" element={<P.DailyView />} />
+          <Route path="weekly" element={<P.WeeklyView />} />
+          <Route path="stats" element={<P.StatsView />} />
+          <Route path="notes" element={<P.NotesView />} />
+          <Route path="account" element={<P.AccountView />} />
         </Route>
-        <Route path="/clinician/summary" element={<ClinicianSummary />} />
-        <Route path="/clinician" element={<ClinicianView />}>
+        <Route path="/clinician/summary" element={<P.ClinicianSummary />} />
+        <Route path="/clinician" element={<P.ClinicianView />}>
           <Route index element={<Navigate to="overview" replace />} />
-          <Route path="overview" element={<ClinicianOverview />} />
-          <Route path="insights" element={<ClinicianInsights />} />
-          <Route path="care-plan" element={<ClinicianCarePlan />} />
-          <Route path="notes" element={<ClinicianNotesView />} />
+          <Route path="overview" element={<P.ClinicianOverview />} />
+          <Route path="insights" element={<P.ClinicianInsights />} />
+          <Route path="care-plan" element={<P.ClinicianCarePlan />} />
+          <Route path="notes" element={<P.ClinicianNotesView />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </>
   )
 }

@@ -12,6 +12,7 @@ import { CALM } from '../lib/supportCopy'
 import { OutcomeMark } from '../components/Icon'
 import HelpSheet from '../components/HelpSheet'
 import CheckinCard from '../components/CheckinCard'
+import InstallCard from '../components/InstallCard'
 
 // The parent's home: a forest band with the one meal that matters now and how the day has gone
 // so far, then what the care plan says about it, then one button to log it. Logging happens on
@@ -163,6 +164,7 @@ export default function NextMealView() {
       </Link>
 
       <CheckinCard />
+      {isMobile && <div style={{ padding: '0 16px' }}><InstallCard dismissible /></div>}
 
       <HelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>

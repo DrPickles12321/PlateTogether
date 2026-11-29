@@ -10,6 +10,7 @@ const PATHS = {
   phone: <path d="M7 3.5h2.5l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5V17a2 2 0 0 1-2 2A15.5 15.5 0 0 1 5 5.5a2 2 0 0 1 2-2z" />,
   message: <path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5H4.5z" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  share: <><path d="M12 3.5v11M8 7.5l4-4 4 4" /><path d="M7 11H5.5v9.5h13V11H17" /></>,
   left: <path d="M14.5 5.5L8 12l6.5 6.5" />,
   right: <path d="M9.5 5.5L16 12l-6.5 6.5" />,
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
