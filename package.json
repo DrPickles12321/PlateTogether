@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
+    "eval:assistant": "RUN_AI_EVALS=1 vitest run src/lib/clinicianAssistant.eval.test.js",
     "test:rules": "firebase emulators:exec --only database --project demo-plate 'vitest run -c vitest.rules.config.js'",
     "test:firestore": "firebase emulators:exec --only firestore,auth,database --project demo-plate 'vitest run -c vitest.firestore.config.js'"
   },

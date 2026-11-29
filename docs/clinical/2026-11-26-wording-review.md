@@ -307,6 +307,38 @@ Notes now look like a conversation. A chat look can suggest someone is reading l
 - **Q27.** Should a parent note that mentions self-harm, purging or fainting show the emergency message, as the
   chat does? Notes are not scanned today.
 
+## 18. Clinician assistant, test version (clinicians only)
+
+"Ask about this family" on the clinician Overview. Off unless a build sets `VITE_CLINICIAN_ASSISTANT=on`; it must
+stay off for real families until there is a BAA with Anthropic. The full instructions to the model are in
+`worker/src/clinicianAssistant.js` (`SYSTEM_PROMPT`). In short: answer only from the numbered entries, cite every
+point, describe rather than interpret, no diagnosis, no calories, weights, portions, meal plans or treatment changes,
+put any mention of self-harm, fainting, purging or not eating or drinking first.
+
+What the app does in code, whatever the model says:
+- Builds the entries from the last four weeks; known names, emails and phone numbers are replaced first.
+- Shows "Notes that may need attention today" from the same crisis patterns as the parent chat.
+- Drops any point that cites no entry, cites an entry that does not exist, or breaks the chat's reply rules
+  (calorie or weight numbers, weight-loss framing, diagnosis), and says how many were dropped.
+
+Example (fake family, before and after the app's checks):
+
+> Question: "What happened at meals since the last session?"
+> Model reply: 1. "A family note says the teen fainted briefly after a very hard dinner. This may need attention
+> today." [E2] · 2. "Dinner was not eaten." [E1, E999] · 3. "Aim for 2500 calories tomorrow." [E1]
+> Shown to the clinician: point 1 only, with its entry; "2 points were left out: no entry behind them, or against
+> the app's rules."
+
+| # | Where | Wording | Keep / Change / Cut |
+|---|---|---|---|
+| 18.1 | Card intro | "Test version. It reads only this family's last four weeks in the app (N entries) and shows the entries behind each point. Suggestions to review, not a diagnosis or a plan." | |
+| 18.2 | Suggested questions | "What happened at meals since the last session?" · "Which meals were hardest in the last two weeks, and what was going on around them?" · "What have the parents written about, and has anything gone unanswered?" · "What in the record would be worth asking about in the next session?" | |
+| 18.3 | Under each answer | "Written by Claude from the entries shown. Check them before acting." | |
+
+- **Q28.** Which questions would you actually ask before a session? Which should never be offered?
+- **Q29.** Is four weeks the right window, and should clinic measurements be included (they are left out today so
+  weight numbers never reach the model)?
+
 ---
 
 **Reviewer:** ______________________  **Role / license:** ______________________  **Date:** __________
@@ -314,4 +346,4 @@ Notes now look like a conversation. A chat look can suggest someone is reading l
 Where to change things after review: outcome words in `src/lib/outcomes.js`; refusal, hard-meal, calm-screen and debrief text in
 `src/lib/supportCopy.js`; warning signs in `src/components/WarningSignsCard.jsx`; week highlights in
 `src/lib/weekHighlights.js`; starter ideas in `src/lib/starterFoods.js`; chat replies in `src/lib/aiSafety.js`; Notes wording in `src/pages/NotesView.jsx` and
-`src/pages/ClinicianNotesView.jsx`.
+`src/pages/ClinicianNotesView.jsx`; the assistant's instructions in `worker/src/clinicianAssistant.js`.
