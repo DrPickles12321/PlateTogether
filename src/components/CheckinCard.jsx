@@ -8,7 +8,8 @@ import HelpSheet from './HelpSheet'
 // the week on this device. Hard answers get a gentle offer to message the care team, nothing more.
 const SKIP_KEY = 'pt_checkin_skipped'
 
-export default function CheckinCard() {
+// `flush` lines it up with the panels above it (Next meal's desktop column) instead of insetting it.
+export default function CheckinCard({ flush = false }) {
   const { checkins = [], saveCheckin, familyId } = useFirebaseData()
   const week = isoWeek()
   const [strain, setStrain] = useState(null)
@@ -30,7 +31,7 @@ export default function CheckinCard() {
   }
 
   return (
-    <section aria-labelledby="checkin" style={{ margin: '18px 20px 0', padding: '14px 16px', borderRadius: 'var(--radius)', background: 'white', border: '1px solid var(--rule)' }}>
+    <section aria-labelledby="checkin" style={{ margin: flush ? '12px 0 0' : '18px 20px 0', padding: flush ? '14px 20px' : '14px 16px', borderRadius: flush ? 0 : 'var(--radius)', background: 'white', border: '1px solid var(--rule)' }}>
       <h2 id="checkin" style={{ fontSize: 16, fontWeight: 700 }}>{CHECKIN.title}</h2>
       {done ? (
         <div role="status">

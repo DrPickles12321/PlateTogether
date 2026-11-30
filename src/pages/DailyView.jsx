@@ -291,7 +291,7 @@ export default function DailyView() {
   }
 
   const meals = (
-    <section aria-label="Meals" style={{
+    <section aria-label="Meals" key={selectedDate} className="pt-rise" style={{
       background: 'white',
       ...(isMobile
         ? { borderTop: '1px solid var(--rule-strong)', borderBottom: '1px solid var(--rule-strong)' }
@@ -319,14 +319,14 @@ export default function DailyView() {
               onRepeat={() => repeatYesterday(meal.key, yesterdayItems)}
             />
             {showSupport && (
-              <div style={{ padding: `8px 12px 12px ${(isMobile ? MARGIN : DESK_MARGIN) + 8}px`, borderBottom: '1px solid var(--rule)' }}>
+              <div className="pt-unfold"><div style={{ padding: `8px 12px 12px ${(isMobile ? MARGIN : DESK_MARGIN) + 8}px`, borderBottom: '1px solid var(--rule)' }}>
                 <HardMomentCard
                   onPlan={() => navigate(`/parent/next/refused/${selectedDate}/${meal.key}`)}
                   onMessage={() => openHelp(hardMealNote({ mealLabel: meal.label, dateLabel: shortDate(selectedDate), outcomeLabel: outcomeLabel(status) }))}
                   onHelp={() => openHelp('')}
                   onDismiss={() => setOffered(prev => { const next = new Set(prev); next.delete(supportKey); return next })}
                 />
-              </div>
+              </div></div>
             )}
           </Fragment>
         )

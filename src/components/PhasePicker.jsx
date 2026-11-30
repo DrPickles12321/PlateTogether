@@ -37,22 +37,23 @@ export default function PhasePicker({ phase }) {
   const allTicked = pending && pending.move.checklist.every(([id]) => ticked.includes(id))
 
   return (
-    <div style={{ marginTop: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <label htmlFor="family-phase" style={{ fontSize: 14, color: 'var(--on-ink-soft)' }}>Treatment phase</label>
+    <div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <label htmlFor="family-phase" style={{ fontSize: 14, color: 'var(--text-mid)' }}>Treatment phase</label>
         {isLeadClinician ? (
           <select id="family-phase" value={pending ? String(pending.to ?? '') : String(phase || '')} onChange={choose} disabled={busy}
-            style={{ minHeight: 40, padding: '6px 10px', borderRadius: 'var(--radius)', border: '1px solid var(--on-ink-soft)', background: 'var(--ink)', color: 'var(--on-ink)', fontSize: 14, cursor: 'pointer' }}>
+            style={{ minHeight: 44, padding: '6px 10px', borderRadius: 'var(--radius)', border: '1.5px solid var(--border-mid)', background: 'white', color: 'var(--text-dark)', fontSize: 15, cursor: 'pointer', maxWidth: '100%' }}>
             <option value="">Not set</option>
             {Object.entries(PHASES).map(([n, text]) => <option key={n} value={n}>{text}</option>)}
           </select>
         ) : (
-          <span id="family-phase" style={{ fontSize: 14, color: 'var(--on-ink)' }}>{phase ? PHASES[phase] : 'Not set'} <span style={{ color: 'var(--on-ink-soft)' }}>(the lead therapist sets this)</span></span>
+          <span id="family-phase" style={{ fontSize: 15, color: 'var(--text-dark)' }}>{phase ? PHASES[phase] : 'Not set'} <span style={{ color: 'var(--text-light)' }}>(the lead therapist sets this)</span></span>
         )}
       </div>
 
       {pending && (
-        <div role="group" aria-label="Confirm the phase change" style={{ marginTop: 10, padding: '12px 14px', borderRadius: 'var(--radius)', background: 'rgba(250,249,246,0.1)', border: '1px solid var(--on-ink-soft)', maxWidth: 560 }}>
+        <div role="group" aria-label="Confirm the phase change" className="pt-unfold" style={{ marginTop: 12 }}>
+        <div style={{ padding: '12px 14px', background: 'var(--ink-light)', maxWidth: 560 }}>
           {pending.move.direction === 'forward' ? (
             <>
               <p style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>Before moving to {phaseName(pending.to)}, confirm:</p>
@@ -67,17 +68,17 @@ export default function PhasePicker({ phase }) {
             <p style={{ fontSize: 15, lineHeight: 1.45 }}>Move back to {phaseName(pending.to)}? Moving back is common in treatment and isn't a failure.</p>
           )}
           <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-            <button type="button" disabled={busy || (pending.move.direction === 'forward' && !allTicked)} onClick={() => apply(pending.to, ticked)}
-              style={{ minHeight: 40, padding: '6px 14px', borderRadius: 'var(--radius)', border: 'none', background: 'var(--on-ink)', color: 'var(--ink)', fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: pending.move.direction === 'forward' && !allTicked ? 0.5 : 1 }}>
+            <button type="button" className="btn btn-primary" disabled={busy || (pending.move.direction === 'forward' && !allTicked)} onClick={() => apply(pending.to, ticked)}>
               {busy ? 'Saving…' : `Move to ${phaseName(pending.to)}`}
             </button>
-            <button type="button" onClick={() => setPending(null)} style={{ minHeight: 40, padding: '6px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--on-ink-soft)', background: 'transparent', color: 'var(--on-ink)', fontSize: 14, cursor: 'pointer' }}>Cancel</button>
+            <button type="button" className="btn btn-quiet" onClick={() => setPending(null)}>Cancel</button>
           </div>
+        </div>
         </div>
       )}
 
       {latest && !pending && (
-        <details style={{ marginTop: 6, fontSize: 13, color: 'var(--on-ink-soft)' }}>
+        <details style={{ marginTop: 6, fontSize: 13, color: 'var(--text-mid)' }}>
           <summary style={{ cursor: 'pointer', minHeight: 32, display: 'flex', alignItems: 'center' }}>
             {latest.at ? `${phaseName(latest.to)} since ${day(latest.at)}, set by ${latest.byName}` : `${phaseName(latest.to)}, set by ${latest.byName}`} · phase history
           </summary>

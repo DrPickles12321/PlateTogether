@@ -4,6 +4,8 @@ import { getWeekIsoDates } from '../lib/insights'
 import { localIsoDate } from '../lib/constants'
 import { OUTCOME_META } from '../lib/outcomes'
 import { quietSpell } from '../lib/quietSpell'
+import { useFirebaseData } from '../contexts/FirebaseDataContext'
+import { needsSupportNow, strainByCaregiver, strainWord, supportWord } from '../lib/checkins'
 
 // The top of a family's file: what is worth raising in the next session, in plain sentences, each
 // with the entries behind it. Facts from the family's own logs only. Not an assessment.
@@ -19,6 +21,11 @@ export default function WorthTalkingAbout({ mealStatuses, mealDistress, allMealI
   }), [mealStatuses, mealDistress, allMealItems])
 
   const spell = useMemo(() => quietSpell(mealStatuses, localIsoDate()), [mealStatuses])
+  // A parent's own latest check-in, when it asks for help: the detail is in Insights, the flag belongs here.
+  const { checkins = [] } = useFirebaseData()
+  const struggling = useMemo(() => strainByCaregiver(checkins)
+    .map(r => ({ ...r, latest: r.recent[0], name: checkins.find(c => c.by === r.uid)?.byName || 'A parent' }))
+    .filter(r => r.latest && (needsSupportNow(r.latest) || r.hardTwoWeeks)), [checkins])
   const unread = parentNotes.filter(n => n.body && !n.read_at)
   const items = []
   if (sosOpen) items.push({ warm: true, title: 'Asked for support.', text: 'The family sent a message for the care team. See it at the top of this page.' })
@@ -36,6 +43,13 @@ export default function WorthTalkingAbout({ mealStatuses, mealDistress, allMealI
       text: prep.hardEntries.map(e => `${dayLabel(e.date)} ${e.mealLabel.toLowerCase()}: ${outcomeWord(e.status)}`).join('; ') + '.',
     })
   }
+  if (struggling.length) {
+    items.push({
+      warm: true,
+      title: struggling.length === 1 ? 'A parent is finding things hard.' : `${struggling.length} parents are finding things hard.`,
+      text: struggling.map(r => `${r.name}: managing ${strainWord(r.latest.strain)?.toLowerCase()}, supported ${supportWord(r.latest.support)?.toLowerCase()}`).join('; ') + '. More in Insights.',
+    })
+  }
   if (unread.length) items.push({ warm: false, title: `${unread.length} unread ${unread.length === 1 ? 'note' : 'notes'} from the parent.`, text: 'In the Notes tab.' })
   if (prep.challengeAttempts.length) {
     items.push({
@@ -44,7 +58,7 @@ export default function WorthTalkingAbout({ mealStatuses, mealDistress, allMealI
       text: prep.challengeAttempts.map(a => `${a.name} at ${a.mealLabel.toLowerCase()}, ${dayLabel(a.date)}${a.status ? ` (${outcomeWord(a.status)})` : ''}`).join('; ') + '.',
     })
   }
-  if (prep.notLoggedDays.length && prep.notLoggedDays.length < 7) {
+  if (!spell.quiet && prep.notLoggedDays.length && prep.notLoggedDays.length < 7) {
     items.push({ warm: false, title: 'Days with nothing logged.', text: prep.notLoggedDays.map(dayLabel).join(', ') + '.' })
   }
   if (prep.distress.avgPost !== null && prep.distress.change !== null && prep.distress.change !== 0) {
