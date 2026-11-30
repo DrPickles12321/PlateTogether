@@ -29,3 +29,9 @@ export function needsSupport({ status, distress } = {}) {
   const post = Number(distress?.post) || 0
   return Math.max(pre, post) >= HARD_DISTRESS
 }
+
+// True when an edit has just made a meal hard: the support card answers the meal the parent has just logged,
+// not every hard meal in the history (looking back at a rough week should not repeat it under each one).
+export function justBecameHard(before = {}, after = {}) {
+  return needsSupport(after) && !needsSupport(before)
+}

@@ -10,7 +10,7 @@ import HardMomentCard from '../components/HardMomentCard'
 import Icon, { OutcomeMark } from '../components/Icon'
 import { sameAsYesterday } from '../lib/quickLog'
 import { addFoods } from '../lib/mealFoods'
-import { OUTCOME_META, needsSupport, outcomeLabel } from '../lib/outcomes'
+import { OUTCOME_META, justBecameHard, needsSupport, outcomeLabel } from '../lib/outcomes'
 import { hardMealNote } from '../lib/supportCopy'
 import { unreadForFamily } from '../lib/noteThread'
 
@@ -219,7 +219,10 @@ export default function DailyView() {
   const [helpOpen, setHelpOpen] = useState(false)
   const navigate = useNavigate()
   const [helpNote, setHelpNote] = useState('')
-  const [dismissedSupport, setDismissedSupport] = useState(() => new Set())
+  // The hard-meal card answers a meal just logged here: opening a meal keeps how it stood, and closing its sheet
+  // offers the card only if this edit made it hard (lib/outcomes.js justBecameHard). Old hard meals stay quiet.
+  const [offered, setOffered] = useState(() => new Set())
+  const [opened, setOpened] = useState(null)
   const isMobile = useIsMobile()
 
   const {
@@ -265,6 +268,22 @@ export default function DailyView() {
     setSelectedDay(DAYS[nextIdx].key)
   }
 
+  const mealState = (date, mealKey) => ({
+    status: mealStatuses[date]?.[mealKey] ?? null,
+    distress: mealDistress?.[date]?.[mealKey] || null,
+  })
+  function openMeal(mealKey) {
+    setOpened({ date: selectedDate, mealKey, before: mealState(selectedDate, mealKey) })
+    setSheetMealKey(mealKey)
+  }
+  function closeMeal() {
+    if (opened && justBecameHard(opened.before, mealState(opened.date, opened.mealKey))) {
+      setOffered(prev => new Set(prev).add(`${opened.date}-${opened.mealKey}`))
+    }
+    setOpened(null)
+    setSheetMealKey(null)
+  }
+
   function repeatYesterday(mealKey, foods) {
     const items = allMealItems[selectedDate]?.[mealKey] || []
     const next = addFoods(items, foods)
@@ -283,7 +302,7 @@ export default function DailyView() {
         const status = mealStatuses[selectedDate]?.[meal.key] ?? null
         const distress = mealDistress?.[selectedDate]?.[meal.key] || null
         const supportKey = `${selectedDate}-${meal.key}`
-        const showSupport = !dismissedSupport.has(supportKey) && needsSupport({ status, distress })
+        const showSupport = offered.has(supportKey) && needsSupport({ status, distress })
         const yesterdayItems = sameAsYesterday(allMealItems, selectedDate, meal.key)
         return (
           <Fragment key={meal.key}>
@@ -294,7 +313,7 @@ export default function DailyView() {
               time={mealTimes[meal.key]}
               margin={isMobile ? MARGIN : DESK_MARGIN}
               large={!isMobile}
-              onOpen={() => setSheetMealKey(meal.key)}
+              onOpen={() => openMeal(meal.key)}
               onSkip={() => setMealStatus(selectedDate, meal.key, 'skipped')}
               yesterdayItems={yesterdayItems}
               onRepeat={() => repeatYesterday(meal.key, yesterdayItems)}
@@ -305,7 +324,7 @@ export default function DailyView() {
                   onPlan={() => navigate(`/parent/next/refused/${selectedDate}/${meal.key}`)}
                   onMessage={() => openHelp(hardMealNote({ mealLabel: meal.label, dateLabel: shortDate(selectedDate), outcomeLabel: outcomeLabel(status) }))}
                   onHelp={() => openHelp('')}
-                  onDismiss={() => setDismissedSupport(prev => new Set(prev).add(supportKey))}
+                  onDismiss={() => setOffered(prev => { const next = new Set(prev); next.delete(supportKey); return next })}
                 />
               </div>
             )}
@@ -323,7 +342,7 @@ export default function DailyView() {
         meal={sheetMeal}
         time={sheetMeal ? mealTimes[sheetMeal.key] : null}
         title={sheetMeal ? (isToday ? sheetMeal.label : `${sheetMeal.label}, ${shortDate(selectedDate)}`) : ''}
-        onClose={() => setSheetMealKey(null)}
+        onClose={closeMeal}
       />
       <HelpSheet key={helpNote} open={helpOpen} defaultNote={helpNote} onClose={() => setHelpOpen(false)} />
     </>

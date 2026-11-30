@@ -1,6 +1,16 @@
 import { describe, it, expect } from 'vitest'
-import { needsSupport, outcomeLabel, OUTCOME_META, OUTCOME_ORDER } from './outcomes'
+import { justBecameHard, needsSupport, outcomeLabel, OUTCOME_META, OUTCOME_ORDER } from './outcomes'
 import { HARD_MEAL, hardMealNote, weekMessage, REFUSAL, CALM, timeAtTable } from './supportCopy'
+
+describe('justBecameHard', () => {
+  it('is true only when this edit made the meal hard', () => {
+    expect(justBecameHard({ status: null }, { status: 'refused' })).toBe(true)
+    expect(justBecameHard({ status: 'difficult', distress: { post: 3 } }, { status: 'difficult', distress: { post: 4 } })).toBe(true)
+    expect(justBecameHard({ status: 'refused' }, { status: 'refused', distress: { post: 5 } })).toBe(false)
+    expect(justBecameHard({ status: null }, { status: 'okay' })).toBe(false)
+    expect(justBecameHard({ status: 'refused' }, { status: 'okay' })).toBe(false)
+  })
+})
 
 describe('refusal screen wording', () => {
   const all = Object.values(REFUSAL).map(v => (typeof v === 'function' ? v('Dinner') : v)).join(' ')
