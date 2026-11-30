@@ -358,6 +358,15 @@ gone quiet. "Quiet" means nothing logged for two or more calendar days (logged T
   Filling in is more complete; not asking is less likely to make them give up.
 - **Q32.** Is "A quiet stretch can mean a hard one" fair to say to clinicians, or too much of an interpretation?
 
+Added with the layout pass (2026-11-29):
+
+| # | Where | Wording | Keep / Change / Cut |
+|---|---|---|---|
+| 19.6 | Parent home, when the day's last meal is logged and earlier ones weren't | "Nothing more to log today. Breakfast and lunch weren't written down; you can add them from Today if you like." | |
+| 19.7 | Clinician Overview, Worth talking about, when a parent's latest check-in is very hard, or hard with little support | "A parent is finding things hard. <parent>: managing hard, supported a little. More in Insights." | |
+
+- **Q33.** Should a hard check-in from a parent sit at the top of the family's Overview, or only in Insights?
+
 ---
 
 **Reviewer:** ______________________  **Role / license:** ______________________  **Date:** __________

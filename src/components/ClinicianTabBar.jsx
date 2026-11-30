@@ -3,6 +3,7 @@ import Icon from './Icon'
 
 const TABS = [
   { to: '/clinician/overview',  label: 'Overview',  icon: 'today' },
+  { to: '/clinician/progress',  label: 'Progress',  icon: 'clock' },
   { to: '/clinician/insights',  label: 'Insights',  icon: 'insights' },
   { to: '/clinician/care-plan', label: 'Care plan', icon: 'week' },
   { to: '/clinician/notes',     label: 'Notes',     icon: 'notes' },
@@ -27,6 +28,7 @@ export default function ClinicianTabBar({ variant }) {
               key={tab.to}
               to={tab.to}
               aria-current={isActive ? 'page' : undefined}
+              className="pt-tab"
               style={{
                 flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                 gap: 3, minHeight: 58, textDecoration: 'none', marginTop: -1,
@@ -53,6 +55,7 @@ export default function ClinicianTabBar({ variant }) {
             key={tab.to}
             to={tab.to}
             aria-current={isActive ? 'page' : undefined}
+            className="pt-tab"
             style={{
               display: 'flex', alignItems: 'center', gap: 8, minHeight: 48, padding: '8px 4px',
               fontSize: 15, fontWeight: isActive ? 700 : 500, textDecoration: 'none',

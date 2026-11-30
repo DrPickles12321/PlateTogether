@@ -16,6 +16,20 @@ describe('pickNextMeal', () => {
     expect(pickNextMeal({ statuses: { breakfast: 'okay', lunch: 'okay' }, times })).toMatchObject({ key: 'dinner', time: '18:30' })
   })
 
+  it('follows the clock: a meal that just happened, else the next one, else the latest one missed', () => {
+    expect(pickNextMeal({ now: '07:30' }).key).toBe('breakfast')
+    expect(pickNextMeal({ now: '09:15' }).key).toBe('breakfast')
+    expect(pickNextMeal({ now: '11:30' }).key).toBe('lunch')
+    expect(pickNextMeal({ now: '21:00' }).key).toBe('dinner')
+    expect(pickNextMeal({ statuses: { breakfast: 'okay' }, now: '06:00' }).key).toBe('lunch')
+    expect(pickNextMeal({ statuses: { breakfast: 'okay' }, now: '23:30' }).key).toBe('dinner')
+  })
+
+  it('moves past meals that come before one already logged', () => {
+    expect(pickNextMeal({ statuses: { dinner: 'okay' }, now: '21:00' })).toBeNull()
+    expect(pickNextMeal({ statuses: { lunch: 'okay' }, now: '14:00' }).key).toBe('snack')
+  })
+
   it('returns nothing once every meal is logged', () => {
     expect(pickNextMeal({ statuses: { breakfast: 'okay', lunch: 'okay', snack: 'skipped', dinner: 'difficult' } })).toBeNull()
   })

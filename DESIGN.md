@@ -76,10 +76,26 @@ notebook system.
 - Meal sheet (src/components/MealSheet.jsx): one sheet per meal on phones and desktop: what was served
   (MealFoods, tap to add, nothing dragged), how it went, how hard, and the time.
 
+## Motion
+
+Small and calm; nothing waits on an animation. Classes in src/index.css, all off under reduced motion.
+
+- `pt-rise`: a page, tab or family switch fades in (opacity only, 0.26s).
+- `pt-unfold`: anything that appears after a tap (the Saved line, the hard-meal card, forms, confirmations)
+  opens in place by growing its grid row, instead of pushing the page down in one jump.
+- `pt-mark-in`: the one authored moment. A meal's mark settles onto the day when it is logged.
+- `pt-press` / `pt-choice` / `pt-tab`: press feedback and colour easing on hand-built controls and tabs.
+- Never put a transform or filter on an ancestor of a fixed sheet: it becomes the sheet's containing block.
+
 ## Screens built on this system
 
-- Next meal (src/pages/NextMealView.jsx): forest band with the next meal, the day's four marks,
-  then "For <meal>", the sage "At the table" panel and one "Log <meal>" button.
+- Next meal (src/pages/NextMealView.jsx): forest band with the meal that matters now (by the clock: one that
+  just happened, else the next one), the day's four marks, then one tap for how it went, "For <meal>" and
+  the sage "At the table" panel. On a computer the band and the log sit on the left and the plan on the right.
+- Clinician (src/pages/ClinicianView.jsx): a family list that folds to a rail of status dots, with Add at the
+  top; a three-line forest header (who, why they need attention, the two session buttons); tabs Overview
+  (what needs you this week), Progress (early response, visits, six weeks, relapse watch), Insights (the
+  parents, foods, rhythm), Care plan (phase, plan, unlinking) and Notes.
 - Log a meal (src/pages/LogMealView.jsx): four outcome rows with hints and a checkmark, optional
   "How hard was it?" in sage, then Save. "Didn't eat" saves and opens the refusal plan.
 - Notes (src/pages/NotesView.jsx, src/pages/ClinicianNotesView.jsx, src/components/NoteThread.jsx): one
@@ -91,5 +107,5 @@ notebook system.
 - Week (src/pages/WeeklyView.jsx): forest band, plain-sentence highlights (src/lib/weekHighlights.js),
   then a meals-by-day grid of marks with a key.
 
-Other screens inherit the tokens but keep their earlier layouts; the clinician views have not been
-redesigned in this system yet.
+Other screens inherit the tokens but keep their earlier layouts; the cards inside the clinician tabs have not
+been redesigned in this system yet.

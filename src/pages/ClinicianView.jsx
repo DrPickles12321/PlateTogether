@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../components/Icon'
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useFirebaseData } from '../contexts/FirebaseDataContext'
 import WelcomeModal from '../components/WelcomeModal'
 import DailyNutritionSummary from '../components/nutrition/DailyNutritionSummary'
@@ -8,7 +8,6 @@ import ClinicianTabBar from '../components/ClinicianTabBar'
 import FamilyList from '../components/FamilyList'
 import { familySummary, sortFamilies } from '../lib/familyTriage'
 import { familyName, profileDetails } from '../lib/childProfile'
-import PhasePicker from '../components/PhasePicker'
 import { sessionAgo } from '../lib/sessionSummary'
 import { getWeekIsoDates } from '../lib/insights'
 import { localIsoDate } from '../lib/constants'
@@ -231,6 +230,9 @@ export function ClinicianSupplementEditor({ prescribedSupplements, onSave }) {
 
 // ─── Layout: header, patient selector, gating, tab nav + <Outlet> ──────────
 
+const LIST_KEY = 'pt:familyListOpen'
+const PRIORITY_DOT = { 3: 'var(--danger)', 2: 'var(--apricot)', 1: 'var(--ink-mid)', 0: 'var(--rule-strong)' }
+
 export default function ClinicianView() {
   const {
     patients,
@@ -239,7 +241,6 @@ export default function ClinicianView() {
     patientAccessDenied,
     retryPatientAccess,
     addPatientByCode,
-    removePatient,
     patientsWithOpenSos,
     patientWeekData,
     markSessionDone,
@@ -249,9 +250,20 @@ export default function ClinicianView() {
   const [addCodeInput, setAddCodeInput] = useState('')
   const [addCodeError, setAddCodeError]  = useState('')
   const [addCodeLoading, setAddCodeLoading] = useState(false)
-  const [confirmUnlink, setConfirmUnlink] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [selectedDay, setSelectedDay] = useState(null)
   const isMobile = useIsMobile()
+  const { pathname } = useLocation()
+  // The family list folds to a narrow rail on a computer, so a family's file can have the width. Remembered.
+  const [listOpen, setListOpen] = useState(() => {
+    try { return localStorage.getItem(LIST_KEY) !== 'closed' } catch { return true }
+  })
+  function toggleList() {
+    setListOpen(open => {
+      try { localStorage.setItem(LIST_KEY, open ? 'closed' : 'open') } catch { /* private mode: not remembered */ }
+      return !open
+    })
+  }
 
   useEffect(() => { document.title = 'Families · Plate Together' }, [])
 
@@ -282,20 +294,19 @@ export default function ClinicianView() {
     const result = await addPatientByCode(addCodeInput)
     setAddCodeLoading(false)
     if (result.error) { setAddCodeError(result.error) }
-    else { setAddCodeInput('') }
+    else { setAddCodeInput(''); setAdding(false) }
   }
 
   function select(uid) {
     setViewingPatientUid(uid || null)
-    setConfirmUnlink(false)
   }
 
   const showTabs = viewingPatientUid && !patientAccessDenied
 
   const addFamilyForm = (
-    <form onSubmit={handleAddPatient} style={{ padding: isMobile ? 0 : '14px 16px' }}>
+    <form onSubmit={handleAddPatient} style={{ padding: isMobile ? '0 0 4px' : '4px 16px 14px' }}>
       <label htmlFor="clinician-add-code" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
-        Add a family by code
+        Their family code
       </label>
       <div style={{ display: 'flex', gap: 8 }}>
         <input
@@ -312,15 +323,18 @@ export default function ClinicianView() {
             fontWeight: 600, letterSpacing: '0.08em', background: 'white',
           }}
         />
-        <button type="submit" disabled={addCodeLoading || addCodeInput.length < 6} className="clv-pill-btn filled" style={{ minHeight: 44 }}>
+        <button type="submit" disabled={addCodeLoading || addCodeInput.length < 6} className="btn btn-primary">
           {addCodeLoading ? 'Adding…' : 'Add'}
         </button>
       </div>
       {addCodeError && (
         <p id="clinician-add-error" role="alert" style={{ fontSize: 14, color: 'var(--danger)', marginTop: 6 }}>{addCodeError}</p>
       )}
+      <p style={{ fontSize: 13, color: 'var(--text-light)', marginTop: 6 }}>Families find it on the Account page of their app.</p>
     </form>
   )
+  // The form opens under the list heading when asked for, and stays open while there are no families yet.
+  const showAddForm = adding || families.length === 0
 
   // The open family's file: a forest band with who it is and why they're on the list, then the tabs.
   const file = !viewingPatientUid ? (
@@ -341,52 +355,41 @@ export default function ClinicianView() {
     </div>
   ) : (
     <>
-      <section aria-labelledby="family-title" style={{ background: 'var(--ink)', color: 'var(--on-ink)', padding: isMobile ? '16px 16px 18px' : '20px 28px 22px', margin: isMobile ? '0 -16px' : 0 }}>
-        <p style={{ fontSize: 14, color: 'var(--on-ink-soft)' }}>Family file</p>
-        <h1 id="family-title" style={{ fontSize: isMobile ? 24 : 30, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--on-ink)', overflowWrap: 'anywhere' }}>{current?.name}</h1>
-        {current?.details && <p style={{ fontSize: 15, color: 'var(--on-ink)', marginTop: 2 }}>{current.details}</p>}
+      {/* Who the family is and why they need attention, in three lines. The phase and unlinking live in Care plan. */}
+      <section aria-labelledby="family-title" style={{ background: 'var(--ink)', color: 'var(--on-ink)', padding: isMobile ? '14px 16px 16px' : '18px 28px 18px', margin: isMobile ? '0 -16px' : 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+          <div style={{ minWidth: 0 }}>
+            <h1 id="family-title" style={{ fontSize: isMobile ? 24 : 28, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.15, color: 'var(--on-ink)', overflowWrap: 'anywhere' }}>{current?.name}</h1>
+            {current && (
+              <p style={{ fontSize: 14, color: 'var(--on-ink-soft)', marginTop: 4 }} aria-live="polite">
+                {[current.details, current.lastSessionAt ? `last session ${sessionAgo(current.lastSessionAt, localIsoDate())}` : 'no session marked yet'].filter(Boolean).join(' · ')}
+              </p>
+            )}
+          </div>
+          {current && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {current.lastSessionAt !== localIsoDate() && (
+                <button type="button" className="pt-press" onClick={() => markSessionDone(localIsoDate())}
+                  style={{ minHeight: 44, border: '1.5px solid var(--on-ink-soft)', borderRadius: 'var(--radius)', padding: '0 14px', background: 'transparent', color: 'var(--on-ink)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
+                >Session done today</button>
+              )}
+              <Link to="/clinician/summary" className="pt-press"
+                style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 14px', borderRadius: 'var(--radius)', background: 'var(--on-ink)', color: 'var(--ink)', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}
+              >Session summary</Link>
+            </div>
+          )}
+        </div>
         {current && (
-          <p style={{ fontSize: 15, color: 'var(--on-ink-soft)', marginTop: 4 }}>
+          <p style={{ fontSize: 15, fontWeight: current.summary.priority ? 600 : 400, color: current.summary.priority ? 'var(--apricot)' : 'var(--on-ink-soft)', marginTop: 10 }}>
             {current.summary.reasons.length ? current.summary.reasons.join(' · ') : current.summary.reason}
           </p>
         )}
-        {current && <PhasePicker phase={current.phase || null} />}
-        {current && (
-          <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <p style={{ fontSize: 14, color: 'var(--on-ink-soft)', margin: 0 }} aria-live="polite">
-              {current.lastSessionAt ? `Your last session: ${sessionAgo(current.lastSessionAt, localIsoDate())}` : 'No session marked yet'}
-            </p>
-            {current.lastSessionAt !== localIsoDate() && (
-              <button type="button" onClick={() => markSessionDone(localIsoDate())}
-                style={{ minHeight: 40, border: '1px solid var(--on-ink-soft)', borderRadius: 'var(--radius)', padding: '6px 12px', background: 'transparent', color: 'var(--on-ink)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
-              >Session done today</button>
-            )}
-          </div>
-        )}
-        <div style={{ marginTop: 10, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Link to="/clinician/summary"
-            style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', padding: '6px 12px', borderRadius: 'var(--radius)', background: 'var(--on-ink)', color: 'var(--ink)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}
-          >Session summary</Link>
-          {confirmUnlink ? (
-            <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 14 }}>Unlink this family?</span>
-              <button type="button" onClick={() => { removePatient(viewingPatientUid); setConfirmUnlink(false) }}
-                style={{ minHeight: 40, border: 'none', borderRadius: 'var(--radius)', padding: '6px 12px', background: 'var(--on-ink)', color: 'var(--danger)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
-              >Yes, unlink</button>
-              <button type="button" onClick={() => setConfirmUnlink(false)}
-                style={{ minHeight: 40, border: '1px solid var(--on-ink-soft)', borderRadius: 'var(--radius)', padding: '6px 12px', background: 'transparent', color: 'var(--on-ink)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
-              >Cancel</button>
-            </span>
-          ) : (
-            <button type="button" onClick={() => setConfirmUnlink(true)}
-              style={{ minHeight: 40, border: 'none', background: 'none', padding: 0, color: 'var(--on-ink-soft)', fontSize: 14, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}
-            >Unlink family</button>
-          )}
-        </div>
       </section>
       <div style={{ padding: isMobile ? '0' : '0 28px 40px' }}>
         {!isMobile && <ClinicianTabBar variant="desktop" />}
-        <Outlet context={{ setSelectedDay }} />
+        <div key={pathname} className="pt-rise">
+          <Outlet context={{ setSelectedDay }} />
+        </div>
       </div>
     </>
   )
@@ -397,7 +400,14 @@ export default function ClinicianView() {
         <>
           <div style={{ padding: '14px 0', display: 'grid', gap: 12 }}>
             <div>
-              <label htmlFor="clinician-patient" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>Family</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
+                <label htmlFor="clinician-patient" style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>Family</label>
+                {families.length > 0 && (
+                  <button type="button" className="btn btn-link" aria-expanded={showAddForm} onClick={() => setAdding(a => !a)} style={{ fontSize: 14 }}>
+                    {adding ? 'Cancel' : 'Add a family'}
+                  </button>
+                )}
+              </div>
               <select
                 id="clinician-patient"
                 value={viewingPatientUid || ''}
@@ -416,21 +426,57 @@ export default function ClinicianView() {
                 ))}
               </select>
             </div>
-            {!viewingPatientUid && addFamilyForm}
+            {showAddForm && <div className="pt-unfold"><div>{addFamilyForm}</div></div>}
           </div>
-          {file}
+          <div key={viewingPatientUid || 'none'} className="pt-rise">{file}</div>
         </>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '300px minmax(0, 1fr)', minHeight: 'calc(100vh - 61px)', maxWidth: 1400, margin: '0 auto' }}>
-          <aside aria-labelledby="families-title" style={{ background: 'white', borderRight: '1px solid var(--rule)', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ padding: '22px 16px 12px' }}>
-              <h2 id="families-title" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.01em' }}>Families</h2>
-              <p style={{ fontSize: 13, color: 'var(--text-light)', marginTop: 2 }}>Who needs you most comes first.</p>
-            </div>
-            <FamilyList families={families} selectedUid={viewingPatientUid} onSelect={select} />
-            <div style={{ marginTop: 'auto', borderTop: '1px solid var(--rule)' }}>{addFamilyForm}</div>
+        <div style={{
+          display: 'grid', gridTemplateColumns: `${listOpen ? 300 : 60}px minmax(0, 1fr)`,
+          transition: 'grid-template-columns 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+          minHeight: 'calc(100vh - 61px)', maxWidth: 1400, margin: '0 auto',
+        }}>
+          <aside aria-label="Families" style={{ background: 'white', borderRight: '1px solid var(--rule)', display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+            {listOpen ? (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '14px 8px 10px 16px' }}>
+                  <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em', marginRight: 'auto' }}>
+                    Families <span style={{ fontSize: 15, fontWeight: 500, color: 'var(--text-light)' }}>{families.length || ''}</span>
+                  </h2>
+                  {families.length > 0 && (
+                    <button type="button" className="btn btn-secondary" aria-expanded={showAddForm} onClick={() => setAdding(a => !a)} style={{ minHeight: 40, padding: '0 12px', fontSize: 14 }}>
+                      {adding ? 'Cancel' : <><Icon name="plus" size={16} />Add</>}
+                    </button>
+                  )}
+                  <button type="button" className="btn btn-quiet btn-icon" onClick={toggleList} aria-label="Fold the family list" title="Fold the family list" style={{ minHeight: 40, width: 40 }}>
+                    <Icon name="left" size={18} />
+                  </button>
+                </div>
+                {showAddForm && <div className="pt-unfold"><div>{addFamilyForm}</div></div>}
+                <FamilyList families={families} selectedUid={viewingPatientUid} onSelect={select} />
+              </>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '14px 0' }}>
+                <button type="button" className="btn btn-quiet btn-icon" onClick={toggleList} aria-label="Show the family list" title="Show the family list" style={{ minHeight: 40, width: 40, marginBottom: 6 }}>
+                  <Icon name="right" size={18} />
+                </button>
+                {families.map(f => {
+                  const on = f.uid === viewingPatientUid
+                  return (
+                    <button key={f.uid} type="button" onClick={() => select(f.uid)} aria-current={on ? 'true' : undefined}
+                      aria-label={`${f.name}: ${f.summary.reasons.length ? f.summary.reasons.join(', ') : f.summary.reason}`}
+                      title={f.name} className="pt-tab"
+                      style={{ width: 44, height: 44, border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', display: 'grid', placeItems: 'center', background: on ? 'var(--ink-light)' : 'transparent' }}>
+                      <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: '50%', background: PRIORITY_DOT[f.summary.priority], boxShadow: on ? '0 0 0 2px white, 0 0 0 3.5px var(--ink)' : 'none' }} />
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </aside>
-          <main style={{ minWidth: 0 }}>{file}</main>
+          <main style={{ minWidth: 0 }}>
+            <div key={viewingPatientUid || 'none'} className="pt-rise">{file}</div>
+          </main>
         </div>
       )}
 

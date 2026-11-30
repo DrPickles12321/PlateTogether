@@ -4,15 +4,12 @@ import { RevealSection } from './ClinicianView'
 import WeeklyGrid from '../components/WeeklyGrid'
 import SosAlert from '../components/SosAlert'
 import WorthTalkingAbout from '../components/WorthTalkingAbout'
-import MeasurementsCard from '../components/MeasurementsCard'
-import EarlyResponseCard from '../components/EarlyResponseCard'
-import RelapseWatchCard from '../components/RelapseWatchCard'
-import CaregiverStrainCard from '../components/CaregiverStrainCard'
-import ParentsInSyncCard from '../components/ParentsInSyncCard'
 import ClinicianAssistantCard from '../components/ClinicianAssistantCard'
 import { ASSISTANT_ON } from '../lib/askAssistant'
 import { familyName } from '../lib/childProfile'
 
+// What needs the clinician this week, and nothing else: a request for support, what is worth raising in the
+// next session, and the week's meals. Progress over weeks lives in Progress; the parents and foods in Insights.
 export default function ClinicianOverview() {
   const {
     parentNotesArray: parentNotes,
@@ -59,20 +56,6 @@ export default function ClinicianOverview() {
           mealStatuses={parentMealStatuses}
           mealDistress={parentMealDistress}
         />
-      </RevealSection>
-      <RevealSection eyebrow="Early response">
-        <EarlyResponseCard />
-      </RevealSection>
-      <RevealSection eyebrow="Relapse watch">
-        <RelapseWatchCard />
-      </RevealSection>
-      <RevealSection eyebrow="The parents">
-        <ParentsInSyncCard />
-        <div style={{ height: 14 }} />
-        <CaregiverStrainCard />
-      </RevealSection>
-      <RevealSection eyebrow="Clinic visits">
-        <MeasurementsCard />
       </RevealSection>
     </>
   )

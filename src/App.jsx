@@ -27,6 +27,7 @@ const clinicianPages = {
   ClinicianView: () => import('./pages/ClinicianView'),
   ClinicianOverview: () => import('./pages/ClinicianOverview'),
   ClinicianInsights: () => import('./pages/ClinicianInsights'),
+  ClinicianProgress: () => import('./pages/ClinicianProgress'),
   ClinicianCarePlan: () => import('./pages/ClinicianCarePlan'),
   ClinicianNotesView: () => import('./pages/ClinicianNotesView'),
   ClinicianSummary: () => import('./pages/ClinicianSummary'),
@@ -118,6 +119,7 @@ function AppLayout() {
         <Route path="/clinician" element={<P.ClinicianView />}>
           <Route index element={<Navigate to="overview" replace />} />
           <Route path="overview" element={<P.ClinicianOverview />} />
+          <Route path="progress" element={<P.ClinicianProgress />} />
           <Route path="insights" element={<P.ClinicianInsights />} />
           <Route path="care-plan" element={<P.ClinicianCarePlan />} />
           <Route path="notes" element={<P.ClinicianNotesView />} />

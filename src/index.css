@@ -180,13 +180,36 @@ p { margin: 0; }
 /* Route change: opacity only on purpose. A transform here would create a containing block
    and break position:fixed children (the bottom sheets would anchor to the page). */
 @keyframes ptRise {
-  from { opacity: 0.6; }
+  from { opacity: 0.35; }
   to   { opacity: 1; }
 }
-.pt-rise { animation: ptRise 0.18s ease-out both; }
+.pt-rise { animation: ptRise 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Something that appears after a tap (a saved line, the hard-meal card, a form) opens in place instead of
+   pushing the page down in one jump: its row grows from nothing while it fades in. Grid rows and opacity
+   only, so nothing here becomes a containing block for fixed sheets. */
+@keyframes ptUnfold {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to   { grid-template-rows: 1fr; opacity: 1; }
+}
+.pt-unfold { display: grid; grid-template-rows: 1fr; animation: ptUnfold 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pt-unfold > * { min-height: 0; overflow: hidden; }
+
+/* The one authored moment: a meal's mark settles onto the day when it is logged. */
+@keyframes ptMark {
+  from { transform: scale(0.35); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.pt-mark-in { display: inline-flex; animation: ptMark 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Hand-built controls answer a press the way .btn does. */
+.pt-press { transition: background-color 0.15s ease-out, border-color 0.15s ease-out, transform 0.1s ease-out; }
+.pt-press:active { transform: scale(0.98); }
+.pt-choice:hover { background-color: var(--ink-light); }
+.pt-tab { transition: color 0.15s ease-out, border-color 0.2s ease-out, background-color 0.15s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt-rise, .nb-ink-settle { animation: none; }
+  .pt-rise, .nb-ink-settle, .pt-unfold, .pt-mark-in { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 

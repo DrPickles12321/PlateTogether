@@ -3,9 +3,8 @@ import { useFirebaseData } from '../contexts/FirebaseDataContext'
 import { RevealSection, SectionCard, ClinicianDigestSection } from './ClinicianView'
 import WeeklyInsights from '../components/WeeklyInsights'
 import SessionPrepCard from '../components/SessionPrepCard'
-import TrendChart from '../components/TrendChart'
-import { computeWeeklyTrend } from '../lib/trends'
-import { computeDistressSummary } from '../lib/weekSummary'
+import ParentsInSyncCard from '../components/ParentsInSyncCard'
+import CaregiverStrainCard from '../components/CaregiverStrainCard'
 import { computeMealTiming } from '../lib/mealTiming'
 import { generateClinicianDigest } from '../lib/aiInsights'
 import { getWeekIsoDates } from '../lib/insights'
@@ -22,11 +21,6 @@ export default function ClinicianInsights() {
     viewingPatientUid,
   } = useFirebaseData()
 
-  const trend = useMemo(() => computeWeeklyTrend({ mealStatuses: parentMealStatuses }), [parentMealStatuses])
-  const distressSummary = useMemo(
-    () => computeDistressSummary(parentMealDistress, getWeekIsoDates(0)),
-    [parentMealDistress]
-  )
   const mealTiming = useMemo(
     () => computeMealTiming(parentMealTimesByDate, parentMealStatuses, parentMealItems, getWeekIsoDates(0)),
     [parentMealTimesByDate, parentMealStatuses, parentMealItems]
@@ -38,7 +32,13 @@ export default function ClinicianInsights() {
         <SessionPrepCard mealStatuses={parentMealStatuses} mealDistress={parentMealDistress} allMealItems={parentMealItems} hardMeals={hardMeals} />
       </RevealSection>
 
-      <RevealSection eyebrow="Progress">
+      <RevealSection eyebrow="The parents">
+        <ParentsInSyncCard />
+        <div style={{ height: 14 }} />
+        <CaregiverStrainCard />
+      </RevealSection>
+
+      <RevealSection eyebrow="Foods this week">
         <WeeklyInsights allMealItems={parentMealItems} mealStatuses={parentMealStatuses} />
       </RevealSection>
 
@@ -78,29 +78,6 @@ export default function ClinicianInsights() {
               </div>
             </>
           )}
-        </SectionCard>
-      </RevealSection>
-
-      <RevealSection eyebrow="Progress over time">
-        <SectionCard>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-            <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--text-dark)' }}>Last 6 weeks</div>
-            <span style={{ fontSize: 12, color: 'var(--text-light)' }}>Meals logged and okay-rate per week</span>
-          </div>
-          {distressSummary.count > 0 && (
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 14,
-              background: 'var(--surface-warm)', border: '1px solid var(--border)',
-              borderRadius: 'var(--radius)', padding: '7px 12px', fontSize: 13, color: 'var(--text-mid)',
-            }}>
-              <span style={{ fontWeight: 700, color: 'var(--text-dark)' }}>Distress this week:</span>
-              before {distressSummary.avgPre ?? '—'} → after {distressSummary.avgPost ?? '—'}
-              <span style={{ fontSize: 13, color: 'var(--text-light)' }}>({distressSummary.count} rated, 1–5)</span>
-            </div>
-          )}
-          {trend.some(w => w.logged > 0)
-            ? <TrendChart trend={trend} />
-            : <p style={{ fontSize: 13, color: 'var(--text-light)', fontStyle: 'italic', margin: 0 }}>No logged weeks yet.</p>}
         </SectionCard>
       </RevealSection>
 
