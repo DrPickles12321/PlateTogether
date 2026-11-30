@@ -14,6 +14,16 @@ Status values: `in progress`, `blocked`, `ready for review`.
 
 Newest first. Each entry: who, what changed, what is unverified, what the next agent should do.
 
+### 2026-11-29 claude -> humans: keeping families logging (branch claude/dropoff)
+- Changed: one-tap logging on Next meal (four answers, Undo and "Add details"); a "Welcome back, no need to catch
+  up" line after 2+ days away; quiet families (`src/lib/quietSpell.js`) flagged in the clinician list and in Worth
+  talking about. The family list now loads two weeks of events so Monday still sees Friday. Also adds the parts of
+  the clinician assistant (#56) that its merge left out: the Overview mount, the Worker route, the eval script, docs.
+- Verified: unit tests; emulator checks with fake families at 375px and desktop (quiet flag, one tap, refusal plan,
+  details pre-selected after reload).
+- Unverified: a real phone; the assistant against the real model.
+- Next: clinician answers to wording review Q30 to Q32 (two-day threshold, "start again from today").
+
 ### 2026-11-28 claude -> humans: founder feedback batch
 - Changed (#49 to #52): parent AI weekly note removed; one tap-based meal sheet on phone and desktop (no drag
   and drop, `@dnd-kit` removed; Next meal log records foods); Notes is one conversation (notes keyed by id, so

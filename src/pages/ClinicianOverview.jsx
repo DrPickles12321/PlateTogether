@@ -9,6 +9,8 @@ import EarlyResponseCard from '../components/EarlyResponseCard'
 import RelapseWatchCard from '../components/RelapseWatchCard'
 import CaregiverStrainCard from '../components/CaregiverStrainCard'
 import ParentsInSyncCard from '../components/ParentsInSyncCard'
+import ClinicianAssistantCard from '../components/ClinicianAssistantCard'
+import { ASSISTANT_ON } from '../lib/askAssistant'
 import { familyName } from '../lib/childProfile'
 
 export default function ClinicianOverview() {
@@ -43,6 +45,11 @@ export default function ClinicianOverview() {
           sosOpen={!!patientsWithOpenSos[viewingPatientUid]}
         />
       </div>
+      {ASSISTANT_ON && (
+        <RevealSection eyebrow="Assistant (test version)">
+          <ClinicianAssistantCard />
+        </RevealSection>
+      )}
       <RevealSection eyebrow="Week at a glance">
         <WeeklyGrid
           onDayClick={(day, date) => setSelectedDay({ key: day, date })}

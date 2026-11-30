@@ -32,6 +32,19 @@ describe('familySummary', () => {
     expect(s.reason).toBe('Nothing logged since Mon')
   })
 
+  it('still notices on a Monday, from last week\'s entries', () => {
+    const monday = { weekDates, today: '2026-11-23' }
+    const s = familySummary({ ...monday, mealLogs: { '2026-11-20': { dinner: { status: 'okay' } } } })
+    expect(s.priority).toBe(1)
+    expect(s.reason).toBe('Nothing logged since Fri')
+    expect(familySummary({ ...base, mealLogs: { '2026-11-12': { dinner: { status: 'okay' } } } }).reason).toBe('Nothing logged since Nov 12')
+  })
+
+  it('does not count last week\'s meals in this week\'s numbers', () => {
+    const s = familySummary({ ...base, mealLogs: { '2026-11-20': { dinner: { status: 'refused' } }, '2026-11-25': { lunch: { status: 'okay' } } } })
+    expect(s).toMatchObject({ refused: 0, logged: 1, priority: 0 })
+  })
+
   it('calls an ordinary week steady, and ignores days after today', () => {
     const logs = { '2026-11-25': { lunch: { status: 'okay' } }, '2026-11-26': { lunch: { status: 'okay' } }, '2026-11-28': { lunch: { status: 'refused' } } }
     const s = familySummary({ ...base, mealLogs: logs })

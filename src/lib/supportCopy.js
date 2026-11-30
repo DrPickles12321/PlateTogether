@@ -150,6 +150,16 @@ export const CHECKIN = {
   note: "I'm finding things hard this week.",
 }
 
+// One-tap logging on the parent's home, and the line a parent sees after a few days away. Logging is the
+// first thing to go in a hard week, so coming back must not feel like homework. DRAFT, wording review 19.
+export const QUICK_LOG = {
+  heading: mealLabel => `How did ${String(mealLabel).toLowerCase()} go?`,
+  hint: 'Tap one when the meal is over. It saves straight away.',
+  details: 'Add what was served, or how hard it was',
+  addDetails: 'Add details',
+  welcomeBack: 'Welcome back. No need to fill in the days you missed: start again from today.',
+}
+
 // A quiet count of time at the table: whole minutes, rounded down, no seconds ticking.
 export function timeAtTable(startMs, nowMs) {
   const minutes = Math.floor(Math.max(0, nowMs - startMs) / 60000)

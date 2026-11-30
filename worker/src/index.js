@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { WHOLE_FOODS, BRANDED, mapCategoryToGroup, extractNutrients, pickResults, relevantCount } from './usda'
 import { createMemoryCache, cacheKey, createRateLimiter, cachedJson } from './cache'
+import { askProblem, buildAskRequest, replyText } from './clinicianAssistant'
 import { deleteAccountData, signedInRecently } from './accountDeletion'
 import { googleStore } from './googleStore'
 import { serviceAccountTokens } from './googleAuth'
@@ -113,6 +114,26 @@ async function handleDeleteAccount(payload, body, env) {
   }
 }
 
+// Clinician assistant (roadmap goal 5): answers from the evidence the app sends, citing it. The record never
+// reaches a log here: errors log only the status code.
+const allowAsk = createRateLimiter({ limit: 10, windowMs: 60 * 1000 })
+async function handleClinicianAsk(userId, body, env) {
+  if (!env.ANTHROPIC_API_KEY) return json({ error: 'Assistant not configured' }, 503)
+  if (!allowAsk(userId)) return json({ error: 'Too many questions. Try again in a minute.' }, 429)
+  const problem = askProblem(body)
+  if (problem) return json({ error: problem }, 400)
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify(buildAskRequest(body)),
+  })
+  if (!res.ok) {
+    console.error('Clinician assistant: Anthropic API', res.status)
+    return json({ error: `Anthropic API ${res.status}` }, 502)
+  }
+  return json({ text: replyText(await res.json()) })
+}
+
 // Tag-in pushes (tagIn.js). Uses the same service account as deletion; it also needs the
 // "Firebase Cloud Messaging API Admin" role. A few per minute per person, so a stuck button can't spam.
 const allowTagIn = createRateLimiter({ limit: 3, windowMs: 60 * 1000 })
@@ -180,6 +201,11 @@ export default {
     // Tag-in push: { action: "tagIn", familyId }
     if (body?.action === 'tagIn') {
       return handleTagIn(claims, body, env)
+    }
+
+    // Clinician assistant: { action: "clinicianAsk", question, evidence: [{ id, date, kind, text }], phase }
+    if (body?.action === 'clinicianAsk') {
+      return handleClinicianAsk(userId, body, env)
     }
 
     // Chat mode: { system?: string, messages: [{ role, content }] }
